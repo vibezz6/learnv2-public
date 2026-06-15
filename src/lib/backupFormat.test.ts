@@ -1,10 +1,12 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import {
+  downloadManagedBackupFile,
   exportManagedStorage,
   listBackupRestoreKeys,
   parseBackupKeys,
   restoreManagedStorageBackup,
 } from "@/lib/backupFormat";
+import { STORAGE_KEYS } from "@/lib/storageRegistry";
 
 function mapStorage(seed: Record<string, string> = {}): Storage {
   const map = new Map<string, string>(Object.entries(seed));
@@ -110,5 +112,137 @@ describe("backupFormat", () => {
     const json = JSON.stringify({ version: 2, keys: { learnv2_progress: "{}" } });
     const result = restoreManagedStorageBackup(json, mapStorage());
     expect(result.importReport?.versionNote).toMatch(/format v2/);
+  });
+
+  it("malformed JSON aborts with zero writes", () => {
+    const storage = mapStorage({
+      learnv2_progress: JSON.stringify({ state: { data: { totalXp: 10 } } }),
+      learnv2_preferences: "{}",
+    });
+    const snapshot = Object.fromEntries(
+      [...Array(storage.length)].map((_, i) => {
+        const key = storage.key(i)!;
+        return [key, storage.getItem(key)];
+      }),
+    );
+
+    const malformed = restoreManagedStorageBackup("{not-json", storage);
+    expect(malformed.success).toBe(false);
+    expect(malformed.error).toBe("Failed to parse import file.");
+
+    const truncated = restoreManagedStorageBackup('{"version":3,"keys":{"learnv2_progress":', storage);
+    expect(truncated.success).toBe(false);
+
+    for (const [key, value] of Object.entries(snapshot)) {
+      expect(storage.getItem(key)).toBe(value);
+    }
+  });
+
+  it("invalid key leaves prior storage intact (atomic validate)", () => {
+    const storage = mapStorage({
+      learnv2_progress: JSON.stringify({ state: { data: { totalXp: 99 } } }),
+      learnv2_preferences: "{}",
+    });
+    const json = JSON.stringify({
+      version: 3,
+      keys: {
+        learnv2_progress: JSON.stringify({ state: { data: { totalXp: 0 } } }),
+        not_app_key: "bad",
+      },
+    });
+    const result = restoreManagedStorageBackup(json, storage);
+    expect(result.success).toBe(false);
+    expect(storage.getItem("learnv2_progress")).toContain("totalXp");
+    expect(storage.getItem("learnv2_progress")).toContain("99");
+    expect(storage.getItem("not_app_key")).toBeNull();
+  });
+
+  it("returns partial importReport when setItem throws", () => {
+    const storage = mapStorage({ learnv2_preferences: "{}" });
+    const originalSetItem = storage.setItem.bind(storage);
+    let writeCount = 0;
+    storage.setItem = (key, value) => {
+      writeCount += 1;
+      if (writeCount === 2) throw new Error("QuotaExceededError");
+      originalSetItem(key, value);
+    };
+
+    const json = JSON.stringify({
+      version: 3,
+      keys: {
+        learnv2_progress: "{}",
+        learnv2_preferences: '{"changed":true}',
+        learnv2_bookmarks: "[]",
+      },
+    });
+    const result = restoreManagedStorageBackup(json, storage);
+    expect(result.success).toBe(false);
+    expect(result.error).toBe("QuotaExceededError");
+    expect(result.importReport?.restored).toHaveLength(1);
+    expect(result.importReport?.restored).toContain("learnv2_progress");
+    expect(storage.getItem("learnv2_bookmarks")).toBeNull();
+  });
+
+  it("rejects unknown managed key before any write", () => {
+    const storage = mapStorage({
+      learnv2_progress: JSON.stringify({ state: { data: { totalXp: 42 } } }),
+    });
+    const json = JSON.stringify({
+      version: 3,
+      keys: {
+        learnv2_totally_unknown_v1: "{}",
+        learnv2_progress: JSON.stringify({ state: { data: { totalXp: 0 } } }),
+      },
+    });
+    const result = restoreManagedStorageBackup(json, storage);
+    expect(result.success).toBe(false);
+    expect(result.error).toMatch(/Unknown storage key/);
+    expect(storage.getItem("learnv2_progress")).toContain("42");
+  });
+
+  it("downloadManagedBackupFile exports managed keys and triggers download", () => {
+    const storage = mapStorage({ learnv2_progress: "{}" });
+    const click = vi.fn();
+    const anchor = { click, href: "", download: "" };
+    vi.stubGlobal("document", {
+      createElement: () => anchor,
+    });
+    vi.stubGlobal("URL", {
+      createObjectURL: () => "blob:test",
+      revokeObjectURL: () => {},
+    });
+
+    downloadManagedBackupFile(storage);
+
+    expect(click).toHaveBeenCalled();
+    vi.unstubAllGlobals();
+  });
+
+  it("exports every registry key marked backup:true with a sample value", () => {
+    const storage = mapStorage();
+    const staticKeys = STORAGE_KEYS.filter((e) => e.backup && !e.dynamicPrefix);
+    for (const entry of staticKeys) {
+      storage.setItem(entry.key, JSON.stringify({ test: entry.key }));
+    }
+    storage.setItem("learnapp_quiz_progress_v1_demo", JSON.stringify({ done: true }));
+
+    const exported = JSON.parse(exportManagedStorage(storage)) as { keys: Record<string, string> };
+    for (const entry of staticKeys) {
+      expect(exported.keys[entry.key], entry.key).toBeTruthy();
+    }
+    expect(exported.keys["learnapp_quiz_progress_v1_demo"]).toBeTruthy();
+  });
+
+  it("round-trips dynamic quiz-progress prefix keys", () => {
+    const quizKey = "learnapp_quiz_progress_v1_math-m1";
+    const source = mapStorage({
+      learnv2_progress: "{}",
+      [quizKey]: JSON.stringify({ attempts: 2 }),
+    });
+    const exported = exportManagedStorage(source);
+    const target = mapStorage();
+    const result = restoreManagedStorageBackup(exported, target);
+    expect(result.success).toBe(true);
+    expect(target.getItem(quizKey)).toBe(source.getItem(quizKey));
   });
 });

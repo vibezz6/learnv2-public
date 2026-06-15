@@ -1,4 +1,4 @@
-import { notifyDataUpdated } from "@/lib/dataSync";
+import { notifyCrossTabDomainRefresh } from "@/lib/crossTabRehydrate";
 import { usePreferences } from "@/stores/preferences";
 import { useProgress } from "@/stores/progress";
 
@@ -17,7 +17,7 @@ async function rehydrateStores(): Promise<void> {
     useProgress.persist.rehydrate(),
     usePreferences.persist.rehydrate(),
   ]);
-  notifyDataUpdated();
+  notifyCrossTabDomainRefresh();
 }
 
 function scheduleRehydrate(): void {
@@ -26,6 +26,18 @@ function scheduleRehydrate(): void {
     debounceTimer = null;
     void rehydrateStores();
   }, DEBOUNCE_MS);
+}
+
+/** Dispatch a synthetic storage event so listeners (this tab or tests) can rehydrate. */
+export function broadcastStorageChange(key: string, storage: Storage = localStorage): void {
+  if (typeof window === "undefined") return;
+  window.dispatchEvent(
+    new StorageEvent("storage", {
+      key,
+      newValue: storage.getItem(key),
+      storageArea: storage,
+    }),
+  );
 }
 
 /** Listen for localStorage writes from other tabs and refresh in-memory stores. */
@@ -41,4 +53,13 @@ export function initCrossTabSync(): void {
   window.addEventListener("focus", () => {
     scheduleRehydrate();
   });
+}
+
+/** @internal Reset module state between unit tests. */
+export function _resetCrossTabSyncForTests(): void {
+  wired = false;
+  if (debounceTimer) {
+    clearTimeout(debounceTimer);
+    debounceTimer = null;
+  }
 }

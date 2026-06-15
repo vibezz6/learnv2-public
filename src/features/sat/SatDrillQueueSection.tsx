@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight, Check, Target } from "lucide-react";
 import { ROUTES } from "@/app/navigation";
@@ -11,6 +11,7 @@ import {
   markSkillDrilled,
 } from "@/lib/satDrillQueue";
 import { getSatSkillMastery, type SatSkillMasteryRow } from "@/lib/satSkillMastery";
+import { SAT_DATA_UPDATED_EVENT } from "@/lib/satSync";
 
 function masterySubline(row: SatSkillMasteryRow | undefined): string | null {
   if (!row) return null;
@@ -39,6 +40,11 @@ export function SatDrillQueueSection({ subject }: { subject: Subject }) {
   }, [subject, revision]);
 
   const refresh = useCallback(() => setRevision((r) => r + 1), []);
+
+  useEffect(() => {
+    window.addEventListener(SAT_DATA_UPDATED_EVENT, refresh);
+    return () => window.removeEventListener(SAT_DATA_UPDATED_EVENT, refresh);
+  }, [refresh]);
 
   if (queue.length === 0 && cooldownRows.length === 0) return null;
 

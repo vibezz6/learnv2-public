@@ -40,3 +40,12 @@ Use a restricted key where possible and never commit `.env.local` or console sni
 ## Secret Scanning
 
 Before making this repo public, run a full-history secret scan. If a real credential or private backup is found in history, rotate it and use a fresh public repository or a carefully reviewed history rewrite.
+
+### CI scanners (ongoing)
+
+Pull requests and pushes to `main` run automated secret scanning in [`.github/workflows/ci.yml`](.github/workflows/ci.yml):
+
+- **gitleaks** — pattern-based scan using [`.gitleaks.toml`](.gitleaks.toml)
+- **trufflehog** — verified-secret detection on the working tree
+
+If CI reports a leak, rotate the exposed credential immediately, remove the secret from history if needed, and do not merge until the job is green. Never commit `.env.local`, backup JSON exports, or API keys.

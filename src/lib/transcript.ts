@@ -4,6 +4,7 @@ import {
   formatAdmissionsTranscriptSection,
   type AdmissionsSummary,
 } from "@/lib/admissionsSummary";
+import { includeCollege, includeSat } from "@/lib/buildFeatures";
 import { loadCollegeChecklist } from "@/lib/collegeChecklist";
 import { loadEssayTracker } from "@/lib/essayTracker";
 import { listMistakes } from "@/lib/satMistakeLog";
@@ -56,6 +57,7 @@ function buildNarrativeBullets(input: {
   streak: number;
   reviewPassRate: number;
   satMistakesLogged: number;
+  includeSatNarrative: boolean;
   subjectBreakdown: SubjectBreakdown[];
 }): string[] {
   const bullets: string[] = [];
@@ -83,7 +85,7 @@ function buildNarrativeBullets(input: {
     bullets.push(`Spaced review pass rate: ${input.reviewPassRate}%.`);
   }
 
-  if (input.satMistakesLogged > 0) {
+  if (input.includeSatNarrative && input.satMistakesLogged > 0) {
     bullets.push(
       `Logged ${input.satMistakesLogged} SAT practice mistake${input.satMistakesLogged === 1 ? "" : "s"} for retargeting.`,
     );
@@ -160,6 +162,7 @@ export function buildTranscriptSummary(
         streak: stats.streakCurrent,
         reviewPassRate: reviewStats.passRate,
         satMistakesLogged,
+        includeSatNarrative: includeSat,
         subjectBreakdown,
       }),
       ...buildTodayActivityBullets(storage),
@@ -181,11 +184,13 @@ export function formatTranscriptMarkdown(summary: TranscriptSummary): string {
     `- Lessons completed: ${summary.completedLessons} / ${summary.totalLessons}`,
     `- Study streak: ${summary.streak} day${summary.streak === 1 ? "" : "s"}`,
     `- Review pass rate: ${summary.reviewPassRate}%`,
-    `- SAT mistakes logged: ${summary.satMistakesLogged}`,
-    "",
   ];
-
-  lines.push(...formatSatPretestTranscriptSection(summary.satPretest));
+  if (includeSat) {
+    lines.push(`- SAT mistakes logged: ${summary.satMistakesLogged}`, "");
+    lines.push(...formatSatPretestTranscriptSection(summary.satPretest));
+  } else {
+    lines.push("");
+  }
 
   if (summary.subjectBreakdown.length > 0) {
     lines.push("## Subject breakdown", "");
@@ -205,7 +210,9 @@ export function formatTranscriptMarkdown(summary: TranscriptSummary): string {
     lines.push("");
   }
 
-  const admissionsLines = formatAdmissionsTranscriptSection(summary.admissions);
+  const admissionsLines = includeCollege
+    ? formatAdmissionsTranscriptSection(summary.admissions)
+    : [];
   if (admissionsLines.length > 0) {
     lines.push(...admissionsLines);
   }

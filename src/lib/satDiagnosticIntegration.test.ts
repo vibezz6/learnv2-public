@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Subject, SkillNode } from "@/curriculum/types";
 import { satPretestDraft1Questions } from "@/data/satPretestDraft1";
+import { satPretestDraft3Questions } from "@/data/satPretestDraft3";
 import { SAT_MISTAKE_LOG_KEY } from "@/lib/satMistakeLog";
 import {
   completeSatPretestAttempt,
@@ -137,5 +138,73 @@ describe("diagnostic → mastery → drill integration", () => {
     const rowAfter = masteryAfter.find((row) => row.skillId === "linear-equations");
     expect(rowAfter?.mistakeCount).toBe(1);
     expect(rowAfter?.drill?.due).toBe(true);
+  });
+
+  it("links Draft 3 completion to mastery retest signal and drill queue", () => {
+    const draft1 = startSatPretestAttempt("draft-1", satPretestDraft1Questions, storage)!;
+    for (const q of satPretestDraft1Questions) {
+      recordSatPretestResponse(
+        {
+          attemptId: draft1.id,
+          questionId: q.id,
+          selectedChoiceId: q.correctChoiceId,
+          rationale: "baseline",
+          timeSpentSeconds: 15,
+        },
+        satPretestDraft1Questions,
+        storage,
+      );
+    }
+    completeSatPretestAttempt(draft1.id, satPretestDraft1Questions, storage);
+
+    const draft3 = startSatPretestAttempt("draft-3", satPretestDraft3Questions, storage)!;
+    const wrong = satPretestDraft3Questions[0]!;
+    recordSatPretestResponse(
+      {
+        attemptId: draft3.id,
+        questionId: wrong.id,
+        selectedChoiceId: wrong.choices.find((c) => c.id !== wrong.correctChoiceId)!.id,
+        rationale: "miss",
+        timeSpentSeconds: 20,
+      },
+      satPretestDraft3Questions,
+      storage,
+    );
+    for (let i = 1; i < satPretestDraft3Questions.length; i++) {
+      const q = satPretestDraft3Questions[i]!;
+      recordSatPretestResponse(
+        {
+          attemptId: draft3.id,
+          questionId: q.id,
+          selectedChoiceId: q.correctChoiceId,
+          rationale: "ok",
+          timeSpentSeconds: 15,
+        },
+        satPretestDraft3Questions,
+        storage,
+      );
+    }
+    completeSatPretestAttempt(draft3.id, satPretestDraft3Questions, storage);
+
+    const mastery = getSatSkillMastery(subjects, storage);
+    const retestRow = mastery.find((row) => row.diagnosticSource === "retest");
+    expect(retestRow?.diagnostic).not.toBeNull();
+
+    storage.setItem(
+      SAT_MISTAKE_LOG_KEY,
+      JSON.stringify([
+        {
+          id: "m-draft3",
+          date: "2026-06-14",
+          section: "math",
+          skillId: retestRow?.skillId ?? "linear-equations",
+          category: "Linear equations",
+          note: "post-draft3",
+          createdAt: Date.now(),
+        },
+      ]),
+    );
+
+    expect(getNextDrillCategory(storage)?.skillId).toBeTruthy();
   });
 });

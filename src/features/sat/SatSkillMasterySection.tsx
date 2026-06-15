@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useCallback, useMemo, useRef, useState, type KeyboardEvent, type RefObject } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight, ChevronDown, ChevronUp, Target } from "lucide-react";
 import { Button, Card, Tag } from "@/components/ui";
@@ -19,6 +19,9 @@ const SECTION_LABEL: Record<SatSkillMasteryRow["section"], string> = {
 
 const MASTERY_ROW_GRID =
   "md:grid md:grid-cols-[2.5rem_minmax(0,1fr)_3.5rem_6rem_4rem] md:items-center md:gap-3";
+
+const ROW_FOCUS_CLASS =
+  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-panel)]";
 
 function diagnosticTone(pct: number): "success" | "warning" | "danger" {
   if (pct >= 70) return "success";
@@ -110,8 +113,12 @@ function SkillSignals({ row }: { row: SatSkillMasteryRow }) {
 function SkillAction({ row }: { row: SatSkillMasteryRow }) {
   if (row.mistakeCount > 0) {
     return (
-      <Link to={`${ROUTES.satDrill}?skill=${row.skillId}`} className="md:justify-self-end">
-        <Button variant="secondary" size="sm">
+      <Link
+        to={`${ROUTES.satDrill}?skill=${row.skillId}`}
+        className={`md:justify-self-end ${ROW_FOCUS_CLASS}`}
+        tabIndex={-1}
+      >
+        <Button variant="secondary" size="sm" tabIndex={-1}>
           Drill
         </Button>
       </Link>
@@ -137,10 +144,19 @@ function SkillAction({ row }: { row: SatSkillMasteryRow }) {
   );
 }
 
-function SkillRow({ row }: { row: SatSkillMasteryRow }) {
+function SkillRow({
+  row,
+  rowRef,
+}: {
+  row: SatSkillMasteryRow;
+  rowRef: (el: HTMLLIElement | null) => void;
+}) {
   return (
     <li
-      className={`rounded-[var(--radius)] border border-[var(--rule)] bg-[var(--bg-panel)] px-3 py-2 ${MASTERY_ROW_GRID}`}
+      ref={rowRef}
+      role="listitem"
+      tabIndex={0}
+      className={`rounded-[var(--radius)] border border-[var(--rule)] bg-[var(--bg-panel)] px-3 py-2 ${MASTERY_ROW_GRID} ${ROW_FOCUS_CLASS}`}
     >
       <span className="font-mono text-[10px] uppercase tracking-wider text-[var(--text-subtle)] md:col-start-1">
         {SECTION_LABEL[row.section]}
@@ -159,15 +175,25 @@ function SkillRow({ row }: { row: SatSkillMasteryRow }) {
   );
 }
 
+function isFocusInsideList(listEl: HTMLUListElement | null): boolean {
+  if (!listEl || typeof document === "undefined") return false;
+  const active = document.activeElement;
+  return Boolean(active && listEl.contains(active));
+}
+
 /** Per-skill "where am I weak / what do I attack" view for the SAT hub. */
 export function SatSkillMasterySection({
   subject,
   storage,
+  sectionHeadingRef,
 }: {
   subject: Subject;
   storage?: Storage;
+  sectionHeadingRef?: RefObject<HTMLParagraphElement | null>;
 }) {
   const [showAll, setShowAll] = useState(false);
+  const rowRefs = useRef<(HTMLLIElement | null)[]>([]);
+  const listRef = useRef<HTMLUListElement>(null);
   const rows = useMemo(() => getSatSkillMastery([subject], storage), [subject, storage]);
   const tracked = rows.filter((r) => r.hasSignal);
   const diagMeta = useMemo(() => getLatestDiagnosticAttempt(storage), [storage]);
@@ -177,6 +203,38 @@ export function SatSkillMasterySection({
       : diagMeta?.source === "baseline"
         ? "Per-skill % from your Draft 1 baseline."
         : null;
+
+  const focusRow = useCallback((index: number) => {
+    rowRefs.current[index]?.focus();
+  }, []);
+
+  const handleListKeyDown = useCallback(
+    (event: KeyboardEvent<HTMLUListElement>) => {
+      if (!isFocusInsideList(listRef.current) || tracked.length === 0) return;
+
+      const activeIndex = rowRefs.current.findIndex((el) => el === document.activeElement);
+      if (activeIndex < 0 && event.key !== "Tab") return;
+
+      if (event.key === "ArrowDown") {
+        event.preventDefault();
+        focusRow(activeIndex < 0 ? 0 : Math.min(activeIndex + 1, tracked.length - 1));
+      } else if (event.key === "ArrowUp") {
+        event.preventDefault();
+        focusRow(activeIndex < 0 ? tracked.length - 1 : Math.max(activeIndex - 1, 0));
+      } else if (event.key === "Home") {
+        event.preventDefault();
+        focusRow(0);
+      } else if (event.key === "End") {
+        event.preventDefault();
+        focusRow(tracked.length - 1);
+      } else if (event.key === "Escape") {
+        event.preventDefault();
+        (document.activeElement as HTMLElement | null)?.blur();
+        sectionHeadingRef?.current?.focus();
+      }
+    },
+    [focusRow, sectionHeadingRef, tracked.length],
+  );
 
   return (
     <Card variant="default" density="normal" className="min-w-0 space-y-4">
@@ -223,9 +281,21 @@ export function SatSkillMasterySection({
             <span className="text-right">Signals</span>
             <span className="text-right">Action</span>
           </div>
-          <ul className="space-y-2">
-            {tracked.map((row) => (
-              <SkillRow key={row.skillId} row={row} />
+          <ul
+            ref={listRef}
+            role="list"
+            aria-label="Skill mastery"
+            className="space-y-2"
+            onKeyDown={handleListKeyDown}
+          >
+            {tracked.map((row, index) => (
+              <SkillRow
+                key={row.skillId}
+                row={row}
+                rowRef={(el) => {
+                  rowRefs.current[index] = el;
+                }}
+              />
             ))}
           </ul>
         </>

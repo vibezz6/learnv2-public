@@ -4,26 +4,24 @@ Learn v2 is currently a public-beta candidate. The goal is to keep the app local
 
 ## Current Focus
 
-- Open-source readiness and repo hygiene
-- Strong CI and deploy confidence
-- Privacy-safe docs for backups and optional AI
-- Small UI polish that makes Today, SAT, and College workflows feel coherent
+- Curriculum authoring docs and stretch content (deferred bulk SAT MC)
+- Print CSS polish for college artifacts
+- Compact mobile status row (explicitly deferred until requested)
 
 ## Good First Issues
 
 - Improve copy clarity in README and docs
-- Add small accessibility tests around keyboard navigation
-- Add screenshots or a short demo GIF to the README
 - Expand documentation for curriculum authoring
-- Add tests for Settings backup/import edge cases
+- Add a short demo GIF to the README
 
-## Larger Work
+## Shipped Recently (v2.15.0–v2.20.0)
 
-- Cross-tab storage refresh so multiple open tabs stay in sync — **shipped v2.15.0** (`crossTabSync.ts`)
-- More page-level integration tests for SAT and College flows — **partial** (B169–B172 e2e)
-- PWA two-build update e2e test
-- Print-summary layout polish for college application artifacts — **improved v2.15.0**
-- Mastery view readability polish — **shipped v2.15.0** (sparklines + column grid)
+- Cross-tab storage refresh — **v2.15.0** + domain refresh breadth **v2.20.0**
+- Page-level integration + study-loop e2e — **v2.15.0–v2.20.0** (B169–B248)
+- PWA two-build registration + update-banner e2e — **v2.18.0–v2.20.0**
+- Public OSS strip + `doctor:public` + sync e2e gate — **v2.18.0–v2.20.0**
+- Backup import edges + storage error tests — **v2.17.0–v2.20.0**
+- Mastery sparklines + column grid — **v2.15.0**
 
 ## Explicit Non-Goals For Now
 

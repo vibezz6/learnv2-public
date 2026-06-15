@@ -107,8 +107,14 @@ export function isSatTargetedLesson(
   subjects: Subject[],
   getNodeStatus: (node: SkillNode) => NodeStatus,
 ): boolean {
+  const draft1Done = getLatestCompletedSatPretestAttempt(SAT_PRETEST_DRAFT_1_ID);
+  const gapIds = draft1Done?.scoreSummary?.recommendedNodeIds ?? [];
+  if (gapIds.includes(nodeId)) return true;
+
+  const lessonPlan = loadSatLessonPlan();
+  if (lessonPlan?.entries.some((entry) => entry.nodeId === nodeId)) return true;
+
   const plan = getSatRecommendedLessons(subjects, getNodeStatus);
-  if (plan.source !== "pretest_gaps" && plan.source !== "lesson_plan") return false;
   return plan.lessons.some((lesson) => lesson.nodeId === nodeId);
 }
 

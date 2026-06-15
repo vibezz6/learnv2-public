@@ -7,7 +7,22 @@ on:
   workflow_dispatch:
 
 jobs:
+  detect-profile:
+    runs-on: ubuntu-latest
+    outputs:
+      full: ${{ steps.profile.outputs.full }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: profile
+        run: |
+          if [ -f src/curriculum/data/sat-prep.json ]; then
+            echo "full=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "full=false" >> "$GITHUB_OUTPUT"
+          fi
+
   doctor:
+    needs: detect-profile
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -16,12 +31,12 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - run: npm run lint
-      - run: npm run test
-      - run: npm run curriculum:lint
-      - run: npm run sat:coverage:strict
-      - run: npm run build
-      - run: npm run build:public
+      - name: Doctor (full profile)
+        if: needs.detect-profile.outputs.full == 'true'
+        run: npm run doctor
+      - name: Doctor (public OSS tree)
+        if: needs.detect-profile.outputs.full == 'false'
+        run: npm run doctor:public
 
   secrets:
     runs-on: ubuntu-latest
@@ -40,7 +55,9 @@ jobs:
           path: ./
           extra_args: --only-verified
 
-  e2e:
+  e2e-full:
+    needs: detect-profile
+    if: needs.detect-profile.outputs.full == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -48,6 +65,32 @@ jobs:
         with:
           node-version: 22
           cache: npm
+      - name: Get Playwright version
+        id: playwright
+        run: echo "version=$(node -p "require('./package-lock.json').packages['node_modules/@playwright/test'].version")" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}
       - run: npm ci
       - run: npx playwright install --with-deps chromium
-      - run: npm run test:e2e:all
+      - run: npm run test:e2e
+
+  e2e-public:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Get Playwright version
+        id: playwright
+        run: echo "version=$(node -p "require('./package-lock.json').packages['node_modules/@playwright/test'].version")" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e:public

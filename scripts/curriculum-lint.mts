@@ -2,6 +2,8 @@
  * Curriculum integrity lint — manifest counts, loads, and graph refs.
  * Run: npm run curriculum:lint
  */
+import fullManifest from "../src/curriculum/data/manifest.json";
+import type { Subject } from "../src/curriculum/types.ts";
 import { manifest, loadSubjectResult } from "../src/curriculum/index.ts";
 
 let errors = 0;
@@ -15,13 +17,33 @@ function ok(message: string): void {
   console.log(`✓ ${message}`);
 }
 
-const loaded = await Promise.all(manifest.map((entry) => loadSubjectResult(entry.id)));
-const globalNodeIds = new Set<string>();
-for (const result of loaded) {
-  if (result.status === "ok") {
-    for (const node of result.subject.nodes) globalNodeIds.add(node.id);
+async function loadSubjectFromDisk(id: string): Promise<Subject | null> {
+  try {
+    const mod = await import(`../src/curriculum/data/${id}.json`);
+    const subject = mod.default;
+    if (
+      typeof subject === "object" &&
+      subject !== null &&
+      Array.isArray((subject as Subject).nodes)
+    ) {
+      return subject as Subject;
+    }
+    return null;
+  } catch {
+    return null;
   }
 }
+
+/** Parent refs may point at prerequisites in subjects hidden from the public profile. */
+const globalNodeIds = new Set<string>();
+for (const entry of fullManifest) {
+  const subject = await loadSubjectFromDisk(entry.id);
+  if (subject) {
+    for (const node of subject.nodes) globalNodeIds.add(node.id);
+  }
+}
+
+const loaded = await Promise.all(manifest.map((entry) => loadSubjectResult(entry.id)));
 
 function wordCount(value: string | undefined): number {
   return value?.trim().split(/\s+/).filter(Boolean).length ?? 0;
