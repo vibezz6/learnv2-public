@@ -28,6 +28,18 @@ function scheduleRehydrate(): void {
   }, DEBOUNCE_MS);
 }
 
+/** Dispatch a synthetic storage event so listeners (this tab or tests) can rehydrate. */
+export function broadcastStorageChange(key: string, storage: Storage = localStorage): void {
+  if (typeof window === "undefined") return;
+  window.dispatchEvent(
+    new StorageEvent("storage", {
+      key,
+      newValue: storage.getItem(key),
+      storageArea: storage,
+    }),
+  );
+}
+
 /** Listen for localStorage writes from other tabs and refresh in-memory stores. */
 export function initCrossTabSync(): void {
   if (typeof window === "undefined" || wired) return;
@@ -41,4 +53,13 @@ export function initCrossTabSync(): void {
   window.addEventListener("focus", () => {
     scheduleRehydrate();
   });
+}
+
+/** @internal Reset module state between unit tests. */
+export function _resetCrossTabSyncForTests(): void {
+  wired = false;
+  if (debounceTimer) {
+    clearTimeout(debounceTimer);
+    debounceTimer = null;
+  }
 }

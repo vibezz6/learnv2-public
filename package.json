@@ -1,7 +1,7 @@
 {
   "name": "learnv2",
   "private": true,
-  "version": "2.16.0",
+  "version": "2.18.0",
   "description": "Local-first study PWA for SAT prep, college applications, spaced review, and personal learning workflows.",
   "license": "MIT",
   "repository": {
@@ -29,7 +29,7 @@
   "scripts": {
     "start": "vite --host 127.0.0.1 --port 8080",
     "dev": "vite --host 127.0.0.1 --port 8080",
-    "doctor": "npm run lint && npm run test && npm run curriculum:lint && npm run sat:coverage:strict && npm run build",
+    "doctor": "npm run lint && npm run test && npm run curriculum:lint && npm run sat:coverage:strict && npm run build && npm run build:public",
     "dev:host": "vite --host 127.0.0.1 --port 8080",
     "preview:live": "npm run build && vite preview",
     "build": "tsc -b && vite build",
@@ -49,7 +49,9 @@
     "test:e2e:public": "PLAYWRIGHT_PROFILE=public playwright test",
     "test:e2e:all": "npm run test:e2e && npm run test:e2e:public",
     "version:bump": "node scripts/bump-version.mjs patch",
-    "version:bump:minor": "node scripts/bump-version.mjs minor"
+    "version:bump:minor": "node scripts/bump-version.mjs minor",
+    "fable:plan": "node scripts/run-fable-plan.mjs",
+    "fable:plan:dry": "node scripts/run-fable-plan.mjs --dry-run"
   },
   "dependencies": {
     "@vercel/analytics": "^2.0.1",
@@ -64,6 +66,7 @@
     "zustand": "^5.0.5"
   },
   "devDependencies": {
+    "@cursor/sdk": "^1.0.16",
     "@eslint/js": "^10.0.1",
     "@playwright/test": "^1.52.0",
     "@tailwindcss/vite": "^4.2.4",

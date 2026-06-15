@@ -1,3 +1,4 @@
+import type { RefObject } from "react";
 import { cn } from "@/lib/cn";
 import type { ReactNode } from "react";
 
@@ -16,6 +17,8 @@ interface SectionProps {
   density?: "tight" | "normal" | "roomy";
   /** id for hash anchors. */
   id?: string;
+  /** Focus target for keyboard escape from nested lists (tabIndex -1). */
+  headerRef?: RefObject<HTMLParagraphElement | null>;
 }
 
 const densityClass = {
@@ -35,6 +38,7 @@ export function Section({
   monoEyebrow = true,
   density = "normal",
   id,
+  headerRef,
 }: SectionProps) {
   const hasHeader = Boolean(eyebrow || title || description || actions);
   return (
@@ -50,9 +54,15 @@ export function Section({
           <div className="min-w-0 space-y-1">
             {eyebrow ? (
               monoEyebrow ? (
-                <p className="eyebrow-mono">{eyebrow}</p>
+                <p ref={headerRef} tabIndex={headerRef ? -1 : undefined} className="eyebrow-mono outline-none">
+                  {eyebrow}
+                </p>
               ) : (
-                <p className="text-[11px] font-medium uppercase tracking-widest text-[var(--text-muted)]">
+                <p
+                  ref={headerRef}
+                  tabIndex={headerRef ? -1 : undefined}
+                  className="text-[11px] font-medium uppercase tracking-widest text-[var(--text-muted)] outline-none"
+                >
                   {eyebrow}
                 </p>
               )

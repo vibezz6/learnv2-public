@@ -2,6 +2,30 @@
 
 All notable changes to Learn v2 are documented here. Version numbers match `package.json`, `src/lib/version.ts`, and the PWA service worker cache name.
 
+## Unreleased
+
+## [2.18.0] - 2026-06-14
+
+### Added
+
+- Study-loop depth wave §AA (B201–B216): Playwright coverage for Today drill queue, Draft 3 snooze/resurface, stats mistake-bar drill-through, mastery `?skill=` drill links, week-plan package navigation, SAT recommended lessons, diagnostic resume, hub drill queue, focus-session drill CTA, and campus print summary; shared `e2e/helpers/seed.ts`; integration tests for mistake triage → drill schedule, Today priority/admissions wiring, micro-drill weak-skill ranking, and public-profile priority gates.
+- Public OSS wave §AB (B217–B232): learnv2-public sync strip (`scripts/public-strip-paths.txt`) with `build:public` validation in worktree; profile-aware PWA manifest on public builds; README screenshots + capture script; CONTRIBUTING two-build matrix; public stats + PWA e2e; parallel CI e2e jobs with Playwright browser cache; `docs/public-asset-strip.md`; sync PR template; SECURITY.md CI scanner notes.
+
+### Changed
+
+- CI splits full and public Playwright into parallel jobs (`e2e-full`, `e2e-public`).
+- `sync-public-repo.mjs` strips dormant SAT assets and full-profile e2e from the public worktree before push.
+
+## [2.17.0] - 2026-06-14
+
+### Added
+
+- Reliability / data-safety wave §Z (B185–B200): `crossTabSync` debounce unit tests and `broadcastStorageChange` on backup import; atomic backup restore (validate-before-write, malformed/quota/unknown-key guards); scannable Settings import summary panel; SAT mastery list keyboard navigation (Arrow/Home/End/Escape); CommandPalette public-profile unit tests; `downloadManagedBackupFile` for error-boundary recovery; expanded `readJsonSafe` test matrix.
+
+### Changed
+
+- `npm run doctor` now runs `build:public` for CI parity with the two-profile deploy model.
+
 ## [2.16.0] - 2026-06-14
 
 ### Added

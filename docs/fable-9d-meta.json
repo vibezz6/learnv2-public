@@ -1,0 +1,27 @@
+{
+  "createdAt": "2026-06-15T01:39:32.604Z",
+  "agentId": "agent-c8194266-6f5b-4c84-84b1-7028573ed1ba",
+  "runId": "run-a35c5c01-2cd9-4cd5-bf63-621f84d951f9",
+  "requestId": "077c87ce-2ae6-4a69-88b2-919b1843a708",
+  "model": {
+    "id": "claude-fable-5",
+    "params": [
+      {
+        "id": "thinking",
+        "value": "true"
+      },
+      {
+        "id": "context",
+        "value": "300k"
+      },
+      {
+        "id": "effort",
+        "value": "high"
+      }
+    ]
+  },
+  "status": "error",
+  "durationMs": 2318,
+  "planPath": "docs/agent-plan-9d.md",
+  "thinkingPath": "docs/fable-9d-thinking.md"
+}

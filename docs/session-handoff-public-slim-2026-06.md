@@ -66,11 +66,27 @@ Run: `npm run doctor` (or project’s usual test/lint script).
 - `.cursor/debug-6896ac.log`
 - `.env.local`
 
-## Optional follow-ups (not done)
+## Optional follow-ups
 
-- Delete stale `sync/*` branches on learnv2-public.
-- Remove dormant SAT/college assets from public repo only.
+- ~~Delete stale `sync/*` branches on learnv2-public.~~ Documented below (B226).
+- ~~Remove dormant SAT/college assets from public repo only.~~ Done in B217–B218 via `scripts/public-strip-paths.txt` — see [docs/public-asset-strip.md](public-asset-strip.md).
 - ~~Run `gitleaks` / `trufflehog` in CI for ongoing secret scanning.~~ Done in B178–B179 (v2.16.0).
+
+## Stale `sync/*` branch cleanup (learnv2-public)
+
+After merging a `sync/public-v*` PR into **learnv2-public** `main`, delete old sync branches so the remote stays tidy.
+
+**GitHub CLI:**
+
+```bash
+gh api repos/vibezz6/learnv2-public/branches --paginate -q '.[].name' | grep '^sync/'
+# review list, then delete stale branches:
+gh api -X DELETE repos/vibezz6/learnv2-public/git/refs/heads/sync/public-v2.16.0
+```
+
+**GitHub UI:** Repository → Branches → filter `sync/` → delete merged branches.
+
+Keep only the open sync branch (if any) and `main`.
 
 ## Syncing to learnv2-public
 

@@ -711,6 +711,7 @@ export function SubjectDetailPage() {
   const [loadState, setLoadState] = useState<SubjectLoadState>({ phase: "loading" });
   const [skillTreeOpen, setSkillTreeOpen] = useState(() => !simpleMode);
   const [secondaryOpen, setSecondaryOpen] = useState(false);
+  const skillsHeadingRef = useRef<HTMLParagraphElement | null>(null);
 
   useEffect(() => {
     if (simpleMode && subjectId === "sat-prep") {
@@ -833,8 +834,8 @@ export function SubjectDetailPage() {
                 </Card>
               </Section>
 
-              <Section eyebrow="Skill mastery" id="skills" divider>
-                <SatSkillMasterySection subject={subject} />
+              <Section eyebrow="Skill mastery" id="skills" divider headerRef={skillsHeadingRef}>
+                <SatSkillMasterySection subject={subject} sectionHeadingRef={skillsHeadingRef} />
               </Section>
 
               <Section eyebrow="Mistake log" id="mistakes" divider>

@@ -1,7 +1,7 @@
 import { Component, type ErrorInfo, type ReactNode } from "react";
 import { AlertTriangle } from "lucide-react";
 import { Button, Card } from "@/components/ui";
-import { exportManagedStorage } from "@/lib/backupFormat";
+import { downloadManagedBackupFile } from "@/lib/backupFormat";
 
 interface Props {
   children: ReactNode;
@@ -13,21 +13,6 @@ interface Props {
 interface State {
   hasError: boolean;
   error: Error | null;
-}
-
-function downloadBackup(): void {
-  try {
-    const json = exportManagedStorage(localStorage);
-    const blob = new Blob([json], { type: "application/json" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `learnv2-backup-${new Date().toISOString().slice(0, 10)}.json`;
-    a.click();
-    URL.revokeObjectURL(url);
-  } catch {
-    /* best effort */
-  }
 }
 
 export class ComponentErrorBoundary extends Component<Props, State> {
@@ -63,7 +48,7 @@ export class ComponentErrorBoundary extends Component<Props, State> {
             <Button variant="secondary" onClick={() => window.location.reload()}>
               Reload app
             </Button>
-            <Button variant="secondary" onClick={downloadBackup}>
+            <Button variant="secondary" onClick={() => downloadManagedBackupFile()}>
               Export backup
             </Button>
           </div>

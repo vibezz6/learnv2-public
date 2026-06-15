@@ -11,6 +11,7 @@ import {
   restoreManagedStorageBackup,
 } from "@/lib/backupFormat";
 import { notifyDataUpdated } from "@/lib/dataSync";
+import { broadcastStorageChange } from "@/lib/crossTabSync";
 import {
   BACKUP_EXCLUDED_OPENROUTER_KEYS,
   BACKUP_STORAGE_PREFIXES,
@@ -852,8 +853,14 @@ export const useProgress = create<ProgressState>()(
               set({ data: imported });
             }
           }
+          const report = result.importReport;
+          if (report) {
+            for (const key of [...report.restored, ...report.removed]) {
+              broadcastStorageChange(key);
+            }
+          }
           notifyDataUpdated();
-          return { success: true, reloadRequired: true, importReport: result.importReport };
+          return { success: true, reloadRequired: true, importReport: report };
         } catch {
           return { success: false, error: "Failed to parse import file." };
         }

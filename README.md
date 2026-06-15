@@ -6,7 +6,7 @@
 
 Learn v2 is a local-first study PWA for math foundations, spaced review, and self-paced learning. It runs entirely in the browser with no accounts or backend. Your progress lives in localStorage, and you control backups through JSON export/import.
 
-**Current release:** v2.16.0 · **Live demo:** https://learnv2-tau.vercel.app (public build — math, CS, and probability only) · **License:** MIT
+**Current release:** v2.18.0 · **Live demo:** https://learnv2-tau.vercel.app (public build — math, CS, and probability only) · **License:** MIT
 
 **Local/private builds** include full SAT Prep and college tools by default. The public Vercel deploy sets `VITE_APP_PROFILE=public` so only foundation subjects, the foundation track, and core study surfaces ship.
 
@@ -32,7 +32,24 @@ npm run test:e2e:public
 npm run test:e2e:all
 ```
 
-To sync this repo to **learnv2-public** for a release PR: `node scripts/sync-public-repo.mjs` (or `--dry-run` to preview).
+To sync this repo to **learnv2-public** for a release PR: `node scripts/sync-public-repo.mjs` (or `--dry-run` to preview). The sync worktree strips dormant SAT assets listed in `scripts/public-strip-paths.txt` before validating `npm run build:public`.
+
+## Screenshots
+
+| Today dashboard (full profile) | Foundation subjects (public profile) |
+| --- | --- |
+| ![Today dashboard with study priority and week plan](docs/images/today-dashboard.png) | ![Subjects page showing math, CS, and probability](docs/images/subjects-foundation.png) |
+
+_Full local/private builds include SAT Prep and college tools; the public OSS deploy (`VITE_APP_PROFILE=public`) shows foundation subjects only._
+
+Regenerate screenshots after UI changes:
+
+```bash
+npm run build && npm run preview
+# another terminal:
+node scripts/capture-readme-shots.mjs --full   # full profile (+ SAT hub → docs/images/sat-hub.png)
+node scripts/capture-readme-shots.mjs          # public-style subjects shot only
+```
 
 ## Stack
 

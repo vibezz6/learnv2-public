@@ -3,7 +3,7 @@
  * Sync the current tree to learnv2-public (unrelated history — branches from public/main).
  *
  * Usage:
- *   node scripts/sync-public-repo.mjs           # rsync + commit + push sync branch
+ *   node scripts/sync-public-repo.mjs           # rsync + strip + build:public + commit + push
  *   node scripts/sync-public-repo.mjs --dry-run # print plan only
  */
 import { execSync } from "node:child_process";
@@ -20,6 +20,7 @@ const version = execSync("node -p \"require('./package.json').version\"", {
 }).trim();
 const branch = `sync/public-v${version}`;
 const worktree = path.join(os.tmpdir(), "learnv2-public-sync");
+const stripListPath = path.join(root, "scripts/public-strip-paths.txt");
 
 function run(cmd, opts = {}) {
   const { cwd = root, inherit = false } = opts;
@@ -29,6 +30,54 @@ function run(cmd, opts = {}) {
   }
   const out = execSync(cmd, { cwd, encoding: "utf8", stdio: inherit ? "inherit" : "pipe" });
   return typeof out === "string" ? out.trim() : "";
+}
+
+function loadStripPaths() {
+  if (!fs.existsSync(stripListPath)) return [];
+  return fs
+    .readFileSync(stripListPath, "utf8")
+    .split("\n")
+    .map((line) => line.trim())
+    .filter((line) => line && !line.startsWith("#"));
+}
+
+function stripPublicAssets(targetRoot) {
+  const paths = loadStripPaths();
+  let removed = 0;
+  for (const rel of paths) {
+    const abs = path.join(targetRoot, rel);
+    if (!fs.existsSync(abs)) continue;
+    fs.rmSync(abs, { recursive: true, force: true });
+    removed += 1;
+  }
+  return { paths, removed };
+}
+
+function printPrTemplate({ version: v, head, stripPaths, stripRemoved }) {
+  const title = `sync: v${v} from learnv2 (${head})`;
+  const body = `## Summary
+- Sync private learnv2 \`${head}\` → learnv2-public
+- Public profile build (\`VITE_APP_PROFILE=public\`)
+- Stripped ${stripRemoved} dormant path(s) from public tree (see \`scripts/public-strip-paths.txt\`)
+
+## Strip summary
+${stripPaths.map((p) => `- \`${p}\``).join("\n")}
+
+## Verify checklist
+- [ ] \`npm run build:public\` passed in sync worktree before push
+- [ ] \`npm run test:e2e:public\` on learnv2-public branch
+- [ ] Vercel preview uses \`VITE_APP_PROFILE=public\`
+- [ ] Manifest has no SAT copy
+- [ ] Merge PR → main on learnv2-public
+
+## Open PR
+\`\`\`bash
+gh pr create --repo vibezz6/learnv2-public --head ${branch} --base main --title "${title}" --body-file -
+\`\`\`
+`;
+  console.log("\n--- Suggested PR ---");
+  console.log(`Title: ${title}`);
+  console.log(body);
 }
 
 try {
@@ -41,8 +90,12 @@ try {
   process.exit(1);
 }
 
-const head = run("git rev-parse --short HEAD");
+const head = dryRun
+  ? execSync("git rev-parse --short HEAD", { cwd: root, encoding: "utf8" }).trim()
+  : run("git rev-parse --short HEAD");
+const stripPaths = loadStripPaths();
 console.log(`Sync learnv2-public from ${head} → branch ${branch}`);
+console.log(`Strip list: ${stripPaths.length} path(s) from scripts/public-strip-paths.txt`);
 
 const excludes = [
   ".git",
@@ -57,13 +110,19 @@ const excludes = [
 const rsyncCmd = `rsync -a --delete ${excludes.join(" ")} ${root}/ ${worktree}/`;
 
 if (dryRun) {
-  console.log("Would run:");
+  console.log("\nWould run:");
   console.log("  git fetch public");
   console.log(`  rm -rf ${worktree}`);
   console.log(`  git worktree add ${worktree} public/main -b ${branch}`);
   console.log(`  ${rsyncCmd}`);
+  console.log("  strip listed paths from worktree (scripts/public-strip-paths.txt)");
+  for (const rel of stripPaths) {
+    console.log(`    rm -rf ${worktree}/${rel}`);
+  }
+  console.log(`  (${worktree}) npm ci`);
+  console.log(`  (${worktree}) npm run build:public   # fail sync if this errors`);
   console.log(`  git add -A && git commit && git push public HEAD:${branch}`);
-  console.log(`Then open PR: ${branch} → main on vibezz6/learnv2-public`);
+  printPrTemplate({ version, head, stripPaths, stripRemoved: stripPaths.length });
   process.exit(0);
 }
 
@@ -72,8 +131,18 @@ if (fs.existsSync(worktree)) {
   run(`git worktree remove --force ${worktree}`);
 }
 run(`git branch -D ${branch} 2>/dev/null || true`);
-run(`git worktree add ${worktree} public/main -b ${branch}`);
+const remoteBranch = run(`git ls-remote --heads public ${branch} | wc -l`);
+const base = remoteBranch !== "0" ? `public/${branch}` : "public/main";
+run(`git worktree add ${worktree} ${base} -b ${branch}`);
 run(rsyncCmd);
+
+const { removed } = stripPublicAssets(worktree);
+console.log(`Stripped ${removed} path(s) from public worktree`);
+
+console.log("Validating public build in worktree…");
+run("npm ci", { cwd: worktree, inherit: true });
+run("npm run build:public", { cwd: worktree, inherit: true });
+
 run("git add -A", { cwd: worktree });
 const status = run("git status --porcelain", { cwd: worktree });
 if (!status) {
@@ -85,7 +154,6 @@ run(
   `git commit -m "sync: v${version} from learnv2 (${head})"`,
   { cwd: worktree },
 );
-run(`git push public HEAD:${branch}`, { cwd: worktree, inherit: true });
+run(`git push public HEAD:${branch} --force-with-lease`, { cwd: worktree, inherit: true });
 run(`git worktree remove --force ${worktree}`);
-console.log(`\nOpen PR on learnv2-public: ${branch} → main`);
-console.log("  gh pr create --repo vibezz6/learnv2-public --head " + branch + " --base main");
+printPrTemplate({ version, head, stripPaths, stripRemoved: removed });
