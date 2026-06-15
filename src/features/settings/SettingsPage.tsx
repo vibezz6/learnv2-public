@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { Download, TriangleAlert, Upload } from "lucide-react";
+import { CheckCircle2, Download, TriangleAlert, Upload } from "lucide-react";
 import {
   Button,
   Card,
@@ -14,7 +14,8 @@ import {
 } from "@/components/ui";
 import { ImportOverwriteConfirm } from "@/components/ImportOverwriteConfirm";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
-import { listBackupRestoreKeys } from "@/lib/backupFormat";
+import { listBackupRestoreKeys, type BackupImportReport } from "@/lib/backupFormat";
+import { formatBackupImportReport } from "@/lib/backupImportSummary";
 import { usePreferences } from "@/stores/preferences";
 import { useProgress } from "@/stores/progress";
 import {
@@ -50,6 +51,7 @@ export function SettingsPage() {
   const importData = useProgress((s) => s.importData);
   const resetProgress = useProgress((s) => s.resetProgress);
   const [message, setMessage] = useState<string | null>(null);
+  const [importSummary, setImportSummary] = useState<BackupImportReport | null>(null);
   const [showResetConfirm, setShowResetConfirm] = useState(false);
   const [pendingImport, setPendingImport] = useState<{ json: string; keys: string[] } | null>(null);
   const [soundOn, setSoundOn] = useState(isSoundEnabled);
@@ -112,17 +114,11 @@ export function SettingsPage() {
     const result = importData(pendingImport.json);
     setPendingImport(null);
     if (result.success) {
-      const report = result.importReport;
-      const summary = report
-        ? ` Restored ${report.restored.length} key${report.restored.length === 1 ? "" : "s"}${report.skipped.length ? `; skipped ${report.skipped.length}` : ""}${report.missingExpected.length ? `; missing ${report.missingExpected.join(", ")}` : ""}${report.versionNote ? ` ${report.versionNote}` : ""}.`
-        : "";
-      setMessage(
-        (result.reloadRequired
-          ? "Import successful — reload the page so all stores pick up restored data."
-          : "Import successful.") + summary,
-      );
+      setImportSummary(result.importReport ?? null);
+      setMessage(null);
       if (result.reloadRequired) setTimeout(() => window.location.reload(), 500);
     } else {
+      setImportSummary(null);
       setMessage(result.error ?? "Import failed.");
     }
   };
@@ -137,6 +133,45 @@ export function SettingsPage() {
       {message ? (
         <Card variant="quiet" density="compact" className="min-w-0 text-sm text-[var(--accent)]">
           {message}
+        </Card>
+      ) : null}
+
+      {importSummary ? (
+        <Card
+          variant="quiet"
+          density="compact"
+          className="min-w-0 border border-[var(--success-border)] bg-[var(--success-bg)] text-sm text-[var(--text)]"
+        >
+          {(() => {
+            const summary = formatBackupImportReport(importSummary);
+            return (
+              <div className="space-y-1">
+                <div className="flex items-start gap-2">
+                  <CheckCircle2
+                    size={15}
+                    className="mt-0.5 shrink-0 text-[var(--success)]"
+                    aria-hidden
+                  />
+                  <div className="min-w-0 space-y-1">
+                    <p className="font-medium text-[var(--text-heading)]">{summary.headline}</p>
+                    {summary.restoredLine ? (
+                      <p className="text-xs text-[var(--text-muted)]">{summary.restoredLine}</p>
+                    ) : null}
+                    {summary.skippedLine ? (
+                      <p className="text-xs text-[var(--text-muted)]">{summary.skippedLine}</p>
+                    ) : null}
+                    {summary.missingLine ? (
+                      <p className="text-xs text-[var(--text-muted)]">{summary.missingLine}</p>
+                    ) : null}
+                    {summary.versionNote ? (
+                      <p className="text-xs text-[var(--text-muted)]">{summary.versionNote}</p>
+                    ) : null}
+                    <p className="text-xs text-[var(--text-subtle)]">{summary.reloadNote}</p>
+                  </div>
+                </div>
+              </div>
+            );
+          })()}
         </Card>
       ) : null}
 

@@ -1,6 +1,7 @@
 import {
   V2_STORAGE_KEY,
   isBackupKeyAllowed,
+  isKnownStorageKey,
   isManagedStorageKey,
 } from "@/lib/storageRegistry";
 
@@ -69,6 +70,20 @@ export function parseBackupKeys(
   return { version, keys };
 }
 
+function validateBackupKeys(
+  keys: Record<string, string | null>,
+): { ok: true } | { error: string } {
+  for (const key of Object.keys(keys)) {
+    if (!isManagedStorageKey(key)) {
+      return { error: `Unsupported storage key: ${key}` };
+    }
+    if (!isKnownStorageKey(key)) {
+      return { error: `Unknown storage key: ${key}` };
+    }
+  }
+  return { ok: true };
+}
+
 export function exportManagedStorage(storage: Storage = localStorage): string {
   const keys: Record<string, string | null> = {};
   for (let i = 0; i < storage.length; i++) {
@@ -92,33 +107,40 @@ export function restoreManagedStorageBackup(
   json: string,
   storage: Storage = localStorage,
 ): BackupRestoreResult {
+  let parsed: { version?: number; keys?: Record<string, unknown> };
   try {
-    const parsed = JSON.parse(json) as { version?: number; keys?: Record<string, unknown> };
-    const keysResult = parseBackupKeys(parsed);
-    if ("error" in keysResult) return { success: false, error: keysResult.error };
-    const report: BackupImportReport = {
-      restored: [],
-      skipped: [],
-      removed: [],
-      missingExpected: listMissingExpectedBackupKeys(keysResult.keys),
-      formatVersion: keysResult.version,
-      versionNote:
-        keysResult.version < BACKUP_FORMAT_VERSION
-          ? `Imported backup format v${keysResult.version}; current export is v${BACKUP_FORMAT_VERSION}.`
-          : undefined,
-    };
-    for (const [key] of Object.entries(keysResult.keys)) {
-      if (!isManagedStorageKey(key)) {
-        return { success: false, error: `Unsupported storage key: ${key}` };
-      }
+    parsed = JSON.parse(json) as { version?: number; keys?: Record<string, unknown> };
+  } catch {
+    return { success: false, error: "Failed to parse import file." };
+  }
+
+  const keysResult = parseBackupKeys(parsed);
+  if ("error" in keysResult) return { success: false, error: keysResult.error };
+
+  const validation = validateBackupKeys(keysResult.keys);
+  if ("error" in validation) return { success: false, error: validation.error };
+
+  const report: BackupImportReport = {
+    restored: [],
+    skipped: [],
+    removed: [],
+    missingExpected: listMissingExpectedBackupKeys(keysResult.keys),
+    formatVersion: keysResult.version,
+    versionNote:
+      keysResult.version < BACKUP_FORMAT_VERSION
+        ? `Imported backup format v${keysResult.version}; current export is v${BACKUP_FORMAT_VERSION}.`
+        : undefined,
+  };
+
+  for (const [key] of Object.entries(keysResult.keys)) {
+    if (!isBackupKeyAllowed(key)) {
+      report.skipped.push(key);
     }
-    for (const [key] of Object.entries(keysResult.keys)) {
-      if (!isBackupKeyAllowed(key)) {
-        report.skipped.push(key);
-      }
-    }
-    for (const [key, value] of Object.entries(keysResult.keys)) {
-      if (!isBackupKeyAllowed(key)) continue;
+  }
+
+  for (const [key, value] of Object.entries(keysResult.keys)) {
+    if (!isBackupKeyAllowed(key)) continue;
+    try {
       if (value === null) {
         storage.removeItem(key);
         report.removed.push(key);
@@ -126,15 +148,17 @@ export function restoreManagedStorageBackup(
         storage.setItem(key, value);
         report.restored.push(key);
       }
+    } catch (err) {
+      const message = err instanceof Error ? err.message : "Storage write failed.";
+      return { success: false, error: message, importReport: report };
     }
-    return {
-      success: true,
-      importReport: report,
-      progressRaw: storage.getItem(V2_STORAGE_KEY),
-    };
-  } catch {
-    return { success: false, error: "Failed to parse import file." };
   }
+
+  return {
+    success: true,
+    importReport: report,
+    progressRaw: storage.getItem(V2_STORAGE_KEY),
+  };
 }
 
 export function clearManagedStorage(storage: Storage = localStorage): void {
@@ -144,4 +168,20 @@ export function clearManagedStorage(storage: Storage = localStorage): void {
     if (key && isManagedStorageKey(key)) keysToRemove.push(key);
   }
   for (const key of keysToRemove) storage.removeItem(key);
+}
+
+/** Trigger a managed-storage JSON download (Settings + error boundary recovery). */
+export function downloadManagedBackupFile(storage: Storage = localStorage): void {
+  try {
+    const json = exportManagedStorage(storage);
+    const blob = new Blob([json], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `learnv2-backup-${new Date().toISOString().slice(0, 10)}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+  } catch {
+    /* best effort */
+  }
 }

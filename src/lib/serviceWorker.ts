@@ -5,6 +5,9 @@ let updateListener: UpdateListener | null = null;
 
 export function onServiceWorkerUpdate(listener: UpdateListener): () => void {
   updateListener = listener;
+  if (typeof window !== "undefined") {
+    window.learnv2TestSwUpdate = () => updateListener?.();
+  }
   return () => {
     if (updateListener === listener) updateListener = null;
   };

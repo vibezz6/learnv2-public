@@ -13,8 +13,9 @@ then you record progress so the next session picks up cleanly.
 
 ## Current position
 
-> **B01–B184 done.** Last session: OSS / ship confidence (B173–B184).
-> Local dev: `npm run dev` → http://127.0.0.1:8080. Run `npm run doctor` from the repo root. Version **v2.16.0**.
+> **B01–B254 done.** Last session: §AC–§AE complete — cross-tab breadth, study-loop e2e, OSS **v2.20.0**.
+> Local dev: `npm run dev` → http://127.0.0.1:8080. Run `npm run doctor` from the repo root. Version **v2.20.0**.
+> **Public OSS:** `npm run doctor:public` when `sat-prep.json` is stripped; learnv2-public sync via `node scripts/sync-public-repo.mjs`.
 > **Public deploy:** `VITE_APP_PROFILE=public` — math/CS/probability only; no SAT or college.
 > **Simple mode:** Settings → Interface — calmer Today; Full mode restores all cards.
 > **Scope:** computer/desktop study loop only — no new mobile nav, strips, or 480px layout batches until explicitly requested.
@@ -75,7 +76,8 @@ Backups cover every `learnv2_*` and `learnapp_*` key (OpenRouter API keys are ex
 ```bash
 cd learnv2   # required — commands fail from outside the repo
 npm install      # ensure deps present (use `npm ci` for a clean install)
-npm run doctor   # lint + test + curriculum:lint + sat:coverage:strict + build
+npm run doctor   # lint + test + curriculum:lint + sat:coverage:strict + build + build:public
+npm run doctor:public   # stripped-tree gate: lint + test:public + curriculum:lint (public) + build:public
 npm run sat:coverage:stretch  # optional: report skills below 8 MC (non-blocking)
 npm run dev      # smoke test http://127.0.0.1:8080, then stop
 ```
@@ -703,19 +705,119 @@ Optional: `npm run test:e2e` (Playwright) for end-to-end smoke; `npm run test:e2
 
 **Verify §Y:** two-build e2e (full + public) → secret scanners in CI → README/sync docs → v2.16.0.
 
-**Deferred (§Z+):** learnv2-public SAT/college asset strip; mobile status row; stretch 10 MC bulk authoring.
+**Deferred (§AA+):** learnv2-public SAT/college asset strip; mobile status row; stretch 10 MC bulk authoring.
 
 ---
 
-## Future ideas (after B184)
+## Z. Reliability and data safety (B185–B200) — done
+
+- [x] **B185** — Cross-tab sync debounce unit tests (`crossTabSync.test.ts`).
+- [x] **B186** — Cross-tab refresh after backup import (`broadcastStorageChange` on import).
+- [x] **B187** — Malformed backup JSON aborts with zero writes.
+- [x] **B188** — Atomic restore: validate all keys before any `setItem`.
+- [x] **B189** — Import quota failure handling with partial `importReport`.
+- [x] **B190** — Import report formatter + Settings inline summary (`backupImportSummary.ts`).
+- [x] **B191** — Unsupported key error before any write (`isKnownStorageKey`).
+- [x] **B192** — SAT mastery rows keyboard roving tabindex (ArrowUp/Down).
+- [x] **B193** — SAT mastery Home/End keyboard.
+- [x] **B194** — SAT mastery Escape restores `#skills` section focus.
+- [x] **B195** — Command palette public profile unit test (`commandPaletteProfile.ts`).
+- [x] **B196** — ComponentErrorBoundary export uses `downloadManagedBackupFile` / `exportManagedStorage`.
+- [x] **B197** — `readJsonSafe` quarantine test matrix expansion.
+- [x] **B198** — `npm run doctor` includes `build:public`.
+- [x] **B199** — CHANGELOG §Z entry.
+- [x] **B200** — Release **v2.17.0** + desktop a11y spot-check.
+
+**Verify §Z:** `npm run doctor` + crossTab/backup unit suites + `test:e2e:all` + keyboard on `/subjects/sat-prep#skills` and ⌘K.
+
+---
+
+## AA. Study loop depth (B201–B216) — done
+
+- [x] **B201** — E2E: Today drill queue card → `/sat/drill?skill=`.
+- [x] **B202** — E2E: Draft 3 snooze then hub nudge resurface.
+- [x] **B203** — E2E: stats mistake bars click-through to drill.
+- [x] **B204** — Integration: mistake triage → drill schedule (`satMistakeDrillIntegration.test.ts`).
+- [x] **B205** — Unit: `todayPriority` public profile gates (`todayPriority.public.test.ts`).
+- [x] **B206** — E2E: mastery Drill link with `?skill=` param.
+- [x] **B207** — E2E: week plan college row → application package.
+- [x] **B208** — Integration: urgent admissions → Today priority (`todayAdmissionsIntegration.test.ts`).
+- [x] **B209** — E2E: SAT recommended lessons card → lesson route.
+- [x] **B210** — E2E: in-progress Draft 1 resume CTA on SAT hub.
+- [x] **B211** — E2E: SAT hub drill queue section starts drill.
+- [x] **B212** — E2E: SAT focus complete modal drill CTA.
+- [x] **B213** — Integration: micro-drill weak-skill ranking (`satMicroDrillIntegration.test.ts`).
+- [x] **B214** — E2E: campus print summary minimal seed (school + generated date).
+- [x] **B215** — CHANGELOG §AA entry.
+- [x] **B216** — Arc AA verification gate (`doctor` + `test:e2e:all`).
+
+**Verify §AA:** `npm run doctor` + `test:e2e:all` + integration suites (`satMistakeDrillIntegration`, `todayPriority`, `todayAdmissionsIntegration`, `satMicroDrillIntegration`).
+
+---
+
+## AB. Public OSS and ship confidence (B217–B232) — done
+
+- [x] **B217** — `scripts/public-strip-paths.txt` + strip step in sync worktree.
+- [x] **B218** — `npm run build:public` validation in sync worktree before push.
+- [x] **B219** — Profile-aware PWA manifest (Vite `closeBundle` hook).
+- [x] **B220** — README screenshots + `scripts/capture-readme-shots.mjs`.
+- [x] **B221** — CONTRIBUTING two-build matrix.
+- [x] **B222** — Public e2e: stats omits SAT widgets.
+- [x] **B223** — `e2e/pwa.public.spec.ts` for public build.
+- [x] **B224** — CI Playwright browser cache.
+- [x] **B225** — CI parallel `e2e-full` + `e2e-public` jobs.
+- [x] **B226** — Stale `sync/*` branch cleanup docs.
+- [x] **B227** — Sync PR body template in `sync-public-repo.mjs`.
+- [x] **B228** — SECURITY.md CI scanner section.
+- [x] **B229** — `docs/public-asset-strip.md` inventory.
+- [x] **B230** — Doctor / BATCHES health check alignment.
+- [x] **B231** — CHANGELOG §AB entry.
+- [x] **B232** — Release **v2.18.0** + learnv2-public sync.
+
+**Verify §AB:** `npm run doctor` + `test:e2e:all` + `node scripts/sync-public-repo.mjs --dry-run`.
+
+---
+
+## AC. Reliability breadth (B233–B241) — done
+
+- [x] **B233** — Cross-tab domain refresh (SAT/college/activity).
+- [x] **B234** — Cross-tab UI e2e (`b234-ac.spec.ts`).
+- [x] **B235** — `storageErrors.test.ts`.
+- [x] **B236** — Backup registry completeness test.
+- [x] **B237** — Quiz-progress prefix round-trip.
+- [x] **B238** — Admissions import e2e.
+- [x] **B239** — `ImportOverwriteConfirm` render test.
+- [x] **B240** — Backup overdue nudge e2e.
+- [x] **B241** — Arc gate (folded into v2.20.0).
+
+## AD. Study loop depth (B242–B248) — done
+
+- [x] **B242–B247** — Today drill hero, gap strip, mistake→drill, Draft 3 summary, review smoke, simple mode e2e.
+- [x] **B248** — Draft 3 diagnostic integration test.
+
+## AE. OSS / ship confidence (B249–B254) — done
+
+- [x] **B249–B250** — PWA update-banner e2e (full + public).
+- [x] **B251** — Sync runs `test:e2e:public` in worktree.
+- [x] **B252** — `doctor:public` in BATCHES + CONTRIBUTING.
+- [x] **B253** — Public backup + ⌘K e2e.
+- [x] **B254** — ROADMAP hygiene + **v2.20.0** + public sync.
+
+---
+
+## Future ideas (after B254)
 
 - **Stretch 10 MC/skill** — `sat:coverage:stretch` is green; defer bulk authoring.
-- Print CSS polish; mastery sparklines / table redesign; PWA two-build e2e; compact mobile status row.
+- Print CSS polish; mastery sparklines / table redesign; compact mobile status row.
 
 ## Session log
 
 Append newest at the top. Format: `YYYY-MM-DD — batches — notes`.
 
+- 2026-06-15 — B233–B254 — §AC–§AE: cross-tab domain refresh, storage/backup tests, study-loop e2e (B242–B247), PWA update e2e, sync e2e:public gate, public ⌘K/backup e2e, **v2.20.0**. 79 e2e (69 full + 10 public, 2 skipped SW register), doctor green.
+- 2026-06-15 — f8c5c51 — Public OSS hardening: `doctor:public`, CI profile branch, transcript gates, curriculum-lint parent refs.
+- 2026-06-14 — B217–B232 — §AB complete: public strip + sync validation, profile manifest, README shots, CONTRIBUTING matrix, public stats/PWA e2e, CI split+cache, **v2.18.0**. 66 e2e (58 full + 8 public), doctor green.
+- 2026-06-14 — B185–B191 — §Z Day 1: `crossTabSync.test.ts` (debounce/idempotent/broadcast), `broadcastStorageChange` on import, atomic backup validate-before-write + malformed/quota/unknown-key tests, `backupImportSummary` + Settings inline import panel. Doctor green.
 - 2026-06-14 — B173–B184 — OSS/ship confidence: ⌘K e2e, diagnostic→mastery integration test, two-build e2e (full+public), PWA SW fix + smoke, gitleaks/trufflehog CI, README two-profile docs, sync-public-repo script, v2.16.0. 48 full + 4 public e2e, doctor green.
 - 2026-06-14 — B141–B172 — Study-loop depth: mastery sparklines, campus/print polish, cross-tab sync, backup edges, integration e2e, v2.15.0. Manual smoke: SAT hub, Stats, Campus print, Settings — green.
 - 2026-06-14 — B116 — Public app profile: math/CS/probability only; no SAT or college leaks. v2.12.2.
@@ -747,7 +849,7 @@ Append newest at the top. Format: `YYYY-MM-DD — batches — notes`.
 
 - Reminders fire **only while a Learn v2 browser tab is open** (no push server) — by design for the local-only model; now stated in Settings (B07) and guarded against cross-midnight false nags (B08).
 - Daily 5 / drill node-record pollution is fixed (B06): they no longer persist a node (`persistAttempt=false`) and any legacy `sat-daily-*` / `sat-drill-*` node entries are stripped on rehydrate. Their per-day quiz-progress keys clear on finish.
-- Version is synced at **2.16.0** across `package.json`, `src/lib/version.ts`, and the SW cache; use `node scripts/bump-version.mjs patch|minor|set X.Y.Z` for the next release so all three stay in lockstep.
+- Version is synced at **2.20.0** across `package.json`, `src/lib/version.ts`, and the SW cache; use `node scripts/bump-version.mjs patch|minor|set X.Y.Z` for the next release so all three stay in lockstep.
 - Lint is at **0 warnings** (B31). The 4 former `exhaustive-deps` warnings were intentional cache-busters and are now documented with scoped `eslint-disable` + reason comments — do not "fix" them by removing the dep (that reintroduces stale UI).
 - Dialogs share the `Modal` shell (B34): Escape + backdrop + Tab focus trap + initial focus + focus restore. New dialogs should use `Modal` (or `useFocusTrap`) rather than hand-rolling an overlay.
 - Bottom-stack layering is governed by the `--z-*` tokens in `index.css` (B37); keep new fixed bottom elements on that scale.

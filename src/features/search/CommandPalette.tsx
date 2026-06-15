@@ -36,6 +36,10 @@ import type { Subject } from "@/curriculum/types";
 import { getCommandNavItems, ROUTES } from "@/app/navigation";
 import { includeSat, includeCollege } from "@/lib/buildFeatures";
 import {
+  buildFocusTodayOptions,
+  isPaletteCommandVisible,
+} from "@/features/search/commandPaletteProfile";
+import {
   addRecentCommandAction,
   getRecentCommandActions,
 } from "@/features/search/recentCommandActions";
@@ -50,7 +54,6 @@ import { useFocusSession } from "@/stores/focusSession";
 import {
   loadStudyIntent,
   setStudyIntent,
-  type StudyIntentFocus,
 } from "@/lib/studyIntent";
 
 interface CommandPaletteProps {
@@ -474,17 +477,11 @@ export function CommandPalette({ open, onClose }: CommandPaletteProps) {
 
     const actionItems: CommandItem[] = [
       ...(() => {
-        const currentFocus = loadStudyIntent().focus;
-        const focusOptions: { focus: StudyIntentFocus; label: string }[] = [
-          ...(includeSat ? [{ focus: "sat" as const, label: "Focus today: SAT prep" }] : []),
-          ...(includeCollege ? [{ focus: "college" as const, label: "Focus today: College deadlines" }] : []),
-          { focus: "catch_up", label: "Focus today: Catch up" },
-          { focus: "default", label: "Focus today: Balanced" },
-        ];
+        const focusOptions = buildFocusTodayOptions(includeSat, includeCollege);
         return focusOptions.map(({ focus, label }) => ({
           id: `focus-${focus}`,
           label,
-          description: currentFocus === focus ? "Active today" : undefined,
+          description: loadStudyIntent().focus === focus ? "Active today" : undefined,
           section: "Actions" as const,
           icon: Target,
           action: () => {
@@ -510,14 +507,7 @@ export function CommandPalette({ open, onClose }: CommandPaletteProps) {
       ...subjectItems,
       ...actionItems,
       ...themeItems,
-    ].filter(
-      (item) =>
-        includeSat ||
-        (item.section !== "SAT" &&
-          item.id !== "log-mistake" &&
-          item.id !== "start-focus" &&
-          !item.id.startsWith("sat-")),
-    );
+    ].filter((item) => isPaletteCommandVisible(item, includeSat));
   }, [
     subjects,
     go,

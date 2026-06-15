@@ -2,6 +2,52 @@
 
 All notable changes to Learn v2 are documented here. Version numbers match `package.json`, `src/lib/version.ts`, and the PWA service worker cache name.
 
+## Unreleased
+
+### Added
+
+- Public OSS hardening (`f8c5c51`): `doctor:public`, CI profile detection via `detect-profile` job, transcript SAT/college gates, curriculum-lint parent refs from on-disk files.
+
+## [2.20.0] - 2026-06-15
+
+### Added
+
+- Reliability wave §AC (B233–B241): cross-tab domain refresh for SAT/college/activity stores; `storageErrors` unit tests; backup registry + quiz-progress prefix round-trip tests; admissions import + backup nudge e2e; `ImportOverwriteConfirm` render test; **v2.19.0** gate folded into release.
+- Study-loop wave §AD (B242–B248): e2e for Today drill hero, gap-lesson follow-up strip, mistake→drill chain, Draft 3 hub summary, review SRS smoke, simple mode Today; Draft 3 diagnostic integration test; `isSatTargetedLesson` fix for completed gap lessons.
+- OSS wave §AE (B249–B254): PWA update-banner e2e (full + public); sync worktree runs `test:e2e:public`; public backup export + ⌘K e2e; `doctor:public` documented; CI `detect-profile` job for stripped trees.
+
+### Changed
+
+- `crossTabSync` broadcasts admissions/SAT/activity refresh signals on debounced rehydrate.
+- `sync-public-repo.mjs` validates public e2e in worktree before push.
+- CI uses checkout-based profile detection instead of job-level `hashFiles`.
+
+### Fixed
+
+- Public OSS hardening (post–v2.18.0): `doctor:public`, transcript SAT/college gates, curriculum-lint cross-subject parent refs.
+
+## [2.18.0] - 2026-06-14
+
+### Added
+
+- Study-loop depth wave §AA (B201–B216): Playwright coverage for Today drill queue, Draft 3 snooze/resurface, stats mistake-bar drill-through, mastery `?skill=` drill links, week-plan package navigation, SAT recommended lessons, diagnostic resume, hub drill queue, focus-session drill CTA, and campus print summary; shared `e2e/helpers/seed.ts`; integration tests for mistake triage → drill schedule, Today priority/admissions wiring, micro-drill weak-skill ranking, and public-profile priority gates.
+- Public OSS wave §AB (B217–B232): learnv2-public sync strip (`scripts/public-strip-paths.txt`) with `build:public` validation in worktree; profile-aware PWA manifest on public builds; README screenshots + capture script; CONTRIBUTING two-build matrix; public stats + PWA e2e; parallel CI e2e jobs with Playwright browser cache; `docs/public-asset-strip.md`; sync PR template; SECURITY.md CI scanner notes.
+
+### Changed
+
+- CI splits full and public Playwright into parallel jobs (`e2e-full`, `e2e-public`).
+- `sync-public-repo.mjs` strips dormant SAT assets and full-profile e2e from the public worktree before push.
+
+## [2.17.0] - 2026-06-14
+
+### Added
+
+- Reliability / data-safety wave §Z (B185–B200): `crossTabSync` debounce unit tests and `broadcastStorageChange` on backup import; atomic backup restore (validate-before-write, malformed/quota/unknown-key guards); scannable Settings import summary panel; SAT mastery list keyboard navigation (Arrow/Home/End/Escape); CommandPalette public-profile unit tests; `downloadManagedBackupFile` for error-boundary recovery; expanded `readJsonSafe` test matrix.
+
+### Changed
+
+- `npm run doctor` now runs `build:public` for CI parity with the two-profile deploy model.
+
 ## [2.16.0] - 2026-06-14
 
 ### Added

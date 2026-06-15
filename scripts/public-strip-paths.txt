@@ -1,0 +1,51 @@
+# Paths removed in the learnv2-public sync worktree only (private learnv2 main unchanged).
+# Lines starting with # are comments. Blank lines ignored.
+# See docs/public-asset-strip.md for rationale.
+
+# Large dormant curriculum asset (dynamic import; filtered out of public manifest)
+src/curriculum/data/sat-prep.json
+
+# SAT authoring / maintainer docs (not needed for OSS contributors)
+docs/sat-gap-lesson-authoring.md
+docs/sat-copy-audit.md
+docs/sat-pretest-cursor-template.json
+
+# Maintainer-only SAT tooling
+scripts/merge-sat-stretch.mts
+
+# Full-profile Playwright specs (public repo runs *.public.spec.ts only)
+e2e/b117-s.spec.ts
+e2e/b141-t.spec.ts
+e2e/b149-u.spec.ts
+e2e/b157-v.spec.ts
+e2e/b169-x.spec.ts
+e2e/b173-y.spec.ts
+e2e/b201-aa.spec.ts
+e2e/b202-aa.spec.ts
+e2e/b203-aa.spec.ts
+e2e/b206-aa.spec.ts
+e2e/b207-aa.spec.ts
+e2e/b209-aa.spec.ts
+e2e/b210-aa.spec.ts
+e2e/b211-aa.spec.ts
+e2e/b212-aa.spec.ts
+e2e/b214-aa.spec.ts
+e2e/b74-k.spec.ts
+e2e/b81-l.spec.ts
+e2e/b87-m.spec.ts
+e2e/b93-n.spec.ts
+e2e/b99-o.spec.ts
+e2e/flows.spec.ts
+e2e/pwa.spec.ts
+e2e/pwa-update.spec.ts
+e2e/smoke.spec.ts
+e2e/b234-ac.spec.ts
+e2e/b238-ac.spec.ts
+e2e/b240-ac.spec.ts
+e2e/b242-ac.spec.ts
+e2e/b243-ac.spec.ts
+e2e/b244-ac.spec.ts
+e2e/b245-ac.spec.ts
+e2e/b246-ac.spec.ts
+e2e/b247-ac.spec.ts
+e2e/helpers
