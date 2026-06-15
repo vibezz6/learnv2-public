@@ -6,9 +6,33 @@
 
 Learn v2 is a local-first study PWA for math foundations, spaced review, and self-paced learning. It runs entirely in the browser with no accounts or backend. Your progress lives in localStorage, and you control backups through JSON export/import.
 
-**Current release:** v2.12.4 · **Live demo:** https://learnv2-tau.vercel.app (public build — math, CS, and probability only) · **License:** MIT
+**Current release:** v2.16.0 · **Live demo:** https://learnv2-tau.vercel.app (public build — math, CS, and probability only) · **License:** MIT
 
 **Local/private builds** include full SAT Prep and college tools by default. The public Vercel deploy sets `VITE_APP_PROFILE=public` so only foundation subjects, the foundation track, and core study surfaces ship.
+
+### Two build profiles
+
+| Profile | Command | What ships |
+|---------|---------|------------|
+| **Full** (default) | `npm run build` | All 11 subjects, SAT Prep, college/campus tools, diagnostics, drills |
+| **Public** | `npm run build:public` | Math, CS, probability + foundation track only; SAT/college routes redirect home |
+
+Local dev uses the **full** profile unless you set `VITE_APP_PROFILE=public` in `.env.local`. The public OSS repo ([learnv2-public](https://github.com/vibezz6/learnv2-public)) deploys with `VITE_APP_PROFILE=public` via `vercel.json`.
+
+```bash
+# Full production build (private / local default)
+npm run build && npm run preview
+
+# Public OSS build (matches learnv2-public deploy)
+npm run build:public && npm run preview
+
+# E2E: full profile (default) + public profile
+npm run test:e2e
+npm run test:e2e:public
+npm run test:e2e:all
+```
+
+To sync this repo to **learnv2-public** for a release PR: `node scripts/sync-public-repo.mjs` (or `--dry-run` to preview).
 
 ## Stack
 
@@ -157,6 +181,9 @@ npm run version:bump
 npm run sat:coverage
 npm run sat:coverage:strict
 npm run test:e2e
+npm run test:e2e:public
+npm run test:e2e:all
+npm run build:public
 ```
 
 See [CHANGELOG.md](CHANGELOG.md) for release notes. `npm run version:bump` syncs `package.json`, `src/lib/version.ts`, and the PWA service worker cache name.

@@ -30,6 +30,13 @@ export interface SatSkillMasteryRow {
   /** Higher = weaker / more urgent. 0 means no signal yet. */
   weaknessScore: number;
   hasSignal: boolean;
+  /** Weakness trend points (0–100, higher = weaker) for sparklines. */
+  trend: SkillTrendPoint[];
+}
+
+export interface SkillTrendPoint {
+  at: number;
+  value: number;
 }
 
 /** Count multiple-choice questions available per skill (questions inherit their node's skill). */
@@ -97,6 +104,38 @@ export function getLatestDiagnosticAttempt(
   return t3 >= t1 ? { attempt: d3, source: "retest" } : { attempt: d1, source: "baseline" };
 }
 
+/** Weakness trend for one skill — mistakes over time plus latest diagnostic snapshot. */
+export function getSkillTrend(
+  skillId: SatSkillId,
+  storage: Storage = localStorage,
+): SkillTrendPoint[] {
+  const mistakes = listMistakes(storage)
+    .filter((entry) => getEntrySkillId(entry) === skillId)
+    .sort((a, b) => a.createdAt - b.createdAt);
+
+  const points: SkillTrendPoint[] = [];
+  let mistakeTally = 0;
+  for (const entry of mistakes) {
+    mistakeTally += 1;
+    points.push({ at: entry.createdAt, value: Math.min(100, mistakeTally * 12) });
+  }
+
+  const latestDiag = getLatestDiagnosticAttempt(storage);
+  if (latestDiag) {
+    const diagnostic = getDiagnosticBySkillFromAttempt(latestDiag.attempt).get(skillId);
+    if (diagnostic) {
+      const at = Date.parse(
+        latestDiag.attempt.completedAt ?? latestDiag.attempt.startedAt,
+      );
+      if (!Number.isNaN(at)) {
+        points.push({ at, value: Math.max(0, 100 - diagnostic.pct) });
+      }
+    }
+  }
+
+  return points.sort((a, b) => a.at - b.at);
+}
+
 /**
  * Per-skill mastery, merging four signals (mistakes, latest diagnostic, drill
  * recency, question coverage) into one list sorted weakest-first. Strategy/mixed
@@ -143,6 +182,7 @@ export function getSatSkillMastery(
       questionCount,
       weaknessScore,
       hasSignal: mistakeCount > 0 || diagnostic != null || drill != null,
+      trend: getSkillTrend(id, storage),
     });
   }
 

@@ -19,6 +19,7 @@ import {
 import { daysUntilDue } from "@/lib/campusAdmissionsNudges";
 import { getEssayProgressForCollege } from "@/lib/essayTracker";
 import { getChecklistProgress, loadCollegeChecklist } from "@/lib/collegeChecklist";
+import { cn } from "@/lib/cn";
 import { Button, Card, Field, Input, Section, Tag } from "@/components/ui";
 import { ADMISSIONS_UPDATED_EVENT } from "@/lib/admissionsSync";
 
@@ -116,7 +117,14 @@ export function CampusSchoolsSection() {
             const essayProgress = getEssayProgressForCollege(college.name);
             return (
               <li key={college.id}>
-                <Card variant="default" density="normal" className="flex h-full min-w-0 flex-col gap-3">
+                <Card
+                  variant="default"
+                  density="normal"
+                  className={cn(
+                    "flex h-full min-w-0 flex-col gap-3",
+                    college.archived && "opacity-75",
+                  )}
+                >
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
                       <p className="text-base font-semibold text-[var(--text-heading)]">{college.name}</p>

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
-import { ArrowRight, CalendarClock, Check, FileText } from "lucide-react";
+import { ArrowRight, CalendarClock, Check, FileText, Printer } from "lucide-react";
 import {
   Button,
   Card,
@@ -347,13 +347,21 @@ export function ApplicationPackagePage() {
               {pkg.essays.map((essay) => (
                 <li key={essay.id}>
                   <Card variant="default" density="normal" className="h-full min-w-0 space-y-3">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <Tag tone={essay.status === "final" ? "success" : "muted"} size="sm">
+                        {ESSAY_STATUS_LABELS[essay.status]}
+                      </Tag>
+                      {essay.dueDate ? (
+                        <span className="text-xs text-[var(--text-muted)]">Due {essay.dueDate}</span>
+                      ) : null}
+                    </div>
                     <Link
                       to={`${ROUTES.essayTracker}#essay-${essay.id}`}
                       className="text-sm font-semibold text-[var(--text-heading)] hover:text-[var(--accent)]"
                     >
                       {essay.title}
                     </Link>
-                    <Field label="Status" htmlFor={`essay-status-${essay.id}`}>
+                    <Field label="Update status" htmlFor={`essay-status-${essay.id}`}>
                       {(id) => (
                         <Select
                           id={id}
@@ -370,9 +378,6 @@ export function ApplicationPackagePage() {
                         </Select>
                       )}
                     </Field>
-                    {essay.dueDate ? (
-                      <p className="text-xs text-[var(--text-muted)]">Due {essay.dueDate}</p>
-                    ) : null}
                     {essay.wordLimit ? (
                       <p className="text-xs text-[var(--text-muted)]">— / {essay.wordLimit} words</p>
                     ) : null}
@@ -384,6 +389,12 @@ export function ApplicationPackagePage() {
         </div>
 
         <div className="flex flex-wrap justify-end gap-2 border-t border-[var(--rule)] pt-4">
+          <Link to={ROUTES.campusPrintSummary}>
+            <Button variant="ghost" size="sm">
+              <Printer size={14} aria-hidden />
+              Print summary
+            </Button>
+          </Link>
           <Link to={ROUTES.essayTracker}>
             <Button variant="ghost" size="sm">
               Open essay tracker

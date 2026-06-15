@@ -208,6 +208,57 @@ describe("satDailyStudy", () => {
     ).toBe(true);
   });
 
+  it("surfaces coming_soon when next track lesson is unpublished", () => {
+    storage.setItem(
+      SAT_PRETEST_STORAGE_KEY,
+      JSON.stringify({
+        schemaVersion: 1,
+        attempts: [
+          {
+            id: "a1",
+            draftId: "draft-1",
+            status: "completed",
+            startedAt: "2026-05-20T00:00:00.000Z",
+            completedAt: "2026-05-20T00:10:00.000Z",
+            questionOrder: ["q1"],
+            currentIndex: 0,
+            responses: {},
+            scoreSummary: {
+              totalQuestions: 10,
+              correctAnswers: 7,
+              pct: 70,
+              sectionBreakdown: [],
+              skillBreakdown: [],
+              weakSkills: [],
+              recommendedNodeIds: [],
+              timeSpentSeconds: 600,
+            },
+          },
+        ],
+      }),
+    );
+
+    const sparseSubjects: Subject[] = [
+      {
+        id: "sat-prep",
+        name: "SAT Prep",
+        description: "",
+        color: "#000",
+        icon: "book",
+        nodes: [node("st1")],
+      },
+    ];
+
+    const command = getSatDailyStudyCommand({
+      subjects: sparseSubjects,
+      getNodeStatus: (n) => (n.id === "st1" ? "completed" : "available"),
+      storage,
+    });
+
+    expect(command.detail).toContain("not published yet");
+    expect(command.buttonLabel).toBe("View skill tree");
+  });
+
   it("surfaces overdue college application work ahead of optional SAT diagnostic", () => {
     storage.setItem(
       SAT_PRETEST_STORAGE_KEY,

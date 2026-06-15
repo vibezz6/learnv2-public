@@ -69,11 +69,12 @@ export function SatRecommendedLessonsCard({ subjects, getNodeStatus }: Props) {
       )}
 
       {proposedRows.length > 0 ? (
-        <section className="space-y-2 rounded-[var(--radius)] border border-[var(--warning-border)] bg-[var(--warning-bg)] p-3">
-          <div className="flex items-center gap-2">
-            <ArrowRight size={12} aria-hidden className="text-[var(--warning-fg)]" />
-            <p className="eyebrow-mono text-[var(--warning-fg)]">Pending curriculum gaps</p>
-          </div>
+        <details className="rounded-[var(--radius)] border border-[var(--warning-border)] bg-[var(--warning-bg)] p-3">
+          <summary className="flex cursor-pointer items-center gap-2 font-mono text-[11px] uppercase tracking-wide text-[var(--warning-fg)]">
+            <ArrowRight size={12} aria-hidden />
+            Author tools — pending curriculum gaps ({proposedRows.length})
+          </summary>
+          <div className="mt-3 space-y-2">
           <p className="text-xs leading-relaxed text-[var(--text-muted)]">
             These node ids are in your imported lesson plan but not in sat-prep.json yet. See{" "}
             <code className="font-mono text-[11px]">docs/sat-gap-lesson-authoring.md</code>.
@@ -94,7 +95,8 @@ export function SatRecommendedLessonsCard({ subjects, getNodeStatus }: Props) {
               </li>
             ))}
           </ul>
-        </section>
+          </div>
+        </details>
       ) : null}
     </Card>
   );

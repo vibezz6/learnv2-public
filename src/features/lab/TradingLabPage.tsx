@@ -66,13 +66,13 @@ export function TradingLabPage() {
             <Badge className="border-[var(--success)]/40 text-[var(--success)]">Online</Badge>
           )}
           {status === "offline" && (
-            <Badge className="border-[var(--error)]/40 text-[var(--error)]">Offline</Badge>
+            <Badge className="border-[var(--danger)]/40 text-[var(--danger)]">Offline</Badge>
           )}
         </div>
         {status === "offline" && (
           <p className="mt-2 text-xs text-[var(--text-muted)]">
             Start tradingv1:{" "}
-            <code className="rounded bg-[var(--bg-muted)] px-1 py-0.5">
+            <code className="rounded bg-[var(--bg-sunken)] px-1 py-0.5">
               Start the optional local journal API on port 8000.
             </code>
           </p>
@@ -115,8 +115,8 @@ export function TradingLabPage() {
           <li>Backtest in FX Replay, then export CSV (or use the template in tradingv1).</li>
           <li>
             Import via journal <strong className="text-[var(--text-heading)]">History</strong> or{" "}
-            <code className="rounded bg-[var(--bg-muted)] px-1 py-0.5">import-csv</code> with{" "}
-            <code className="rounded bg-[var(--bg-muted)] px-1 py-0.5">--import-mode sim_study</code>
+            <code className="rounded bg-[var(--bg-sunken)] px-1 py-0.5">import-csv</code> with{" "}
+            <code className="rounded bg-[var(--bg-sunken)] px-1 py-0.5">--import-mode sim_study</code>
             .
           </li>
           <li>
@@ -125,8 +125,8 @@ export function TradingLabPage() {
           <li>Mark each trade complete when enrichment is done.</li>
         </ol>
         <p className="text-xs text-[var(--text-muted)]">
-          CSV tip: use column <code className="rounded bg-[var(--bg-muted)] px-1">entry_concepts</code>
-          , not <code className="rounded bg-[var(--bg-muted)] px-1">entry</code> (conflicts with entry
+          CSV tip: use column <code className="rounded bg-[var(--bg-sunken)] px-1">entry_concepts</code>
+          , not <code className="rounded bg-[var(--bg-sunken)] px-1">entry</code> (conflicts with entry
           price).
         </p>
         {status === "online" && enrichmentCount !== null && enrichmentCount > 0 && (

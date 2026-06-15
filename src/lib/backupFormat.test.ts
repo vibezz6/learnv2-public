@@ -88,4 +88,27 @@ describe("backupFormat", () => {
     );
     expect(target.getItem("learnv2_preferences")).toBe(source.getItem("learnv2_preferences"));
   });
+
+  it("includes exportedAt timestamp", () => {
+    const storage = mapStorage({ learnv2_progress: "{}" });
+    const exported = JSON.parse(exportManagedStorage(storage)) as { exportedAt?: string };
+    expect(exported.exportedAt).toMatch(/^\d{4}-\d{2}-\d{2}T/);
+  });
+
+  it("reports missing expected keys on import", () => {
+    const json = JSON.stringify({
+      version: 3,
+      keys: { learnv2_sat_mistakes_v1: "[]" },
+    });
+    const result = restoreManagedStorageBackup(json, mapStorage());
+    expect(result.success).toBe(true);
+    expect(result.importReport?.missingExpected).toContain("learnv2_progress");
+    expect(result.importReport?.missingExpected).toContain("learnv2_preferences");
+  });
+
+  it("notes older backup format version", () => {
+    const json = JSON.stringify({ version: 2, keys: { learnv2_progress: "{}" } });
+    const result = restoreManagedStorageBackup(json, mapStorage());
+    expect(result.importReport?.versionNote).toMatch(/format v2/);
+  });
 });

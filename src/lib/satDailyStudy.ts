@@ -198,9 +198,21 @@ export function getSatDailyStudyCommand(input: SatDailyStudyInput): SatDailyStud
   if (satNext && satNext.status === "available") {
     return {
       headline: focusPrefix,
-      detail: `August track — up next: ${satNext.title}`,
+      detail: `Track — up next: ${satNext.title}`,
       href: `/subjects/${satNext.subjectId}/${satNext.nodeId}`,
       buttonLabel: "Start lesson",
+      kind: "track_lesson",
+      intensity,
+      diagnosticNote,
+    };
+  }
+
+  if (satNext && satNext.status === "coming_soon") {
+    return {
+      headline: focusPrefix,
+      detail: "The next track lesson is not published yet. Log mistakes or drill weak skills while you wait.",
+      href: "/subjects/sat-prep#skills",
+      buttonLabel: "View skill tree",
       kind: "track_lesson",
       intensity,
       diagnosticNote,

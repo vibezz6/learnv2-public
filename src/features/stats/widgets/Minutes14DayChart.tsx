@@ -23,11 +23,17 @@ export function Minutes14DayChart() {
   const dailyMinutes = useProgress((s) => s.data.dailyMinutes);
   const days = useMemo(() => getLast14Days(dailyMinutes), [dailyMinutes]);
   const max = Math.max(...days.map((d) => d.minutes), 1);
+  const chartLabel = `Study minutes for the last 14 days. ${days.map((d) => `${d.label}: ${d.minutes} minutes`).join("; ")}.`;
 
   return (
     <Card variant="default" density="normal" className="min-w-0">
       <p className="eyebrow-mono">Study minutes — last 14 days</p>
-      <div className="mt-4 flex items-end gap-1.5" style={{ minHeight: "7rem" }}>
+      <div
+        className="mt-4 flex items-end gap-1.5"
+        style={{ minHeight: "7rem" }}
+        role="img"
+        aria-label={chartLabel}
+      >
         {days.map((day) => (
           <div key={day.label} className="flex min-w-0 flex-1 flex-col items-center gap-1">
             <div

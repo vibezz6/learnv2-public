@@ -1,7 +1,7 @@
 {
   "name": "learnv2",
   "private": true,
-  "version": "2.12.4",
+  "version": "2.16.0",
   "description": "Local-first study PWA for SAT prep, college applications, spaced review, and personal learning workflows.",
   "license": "MIT",
   "repository": {
@@ -27,14 +27,15 @@
     "node": ">=20"
   },
   "scripts": {
-    "start": "vite",
-    "dev": "vite",
+    "start": "vite --host 127.0.0.1 --port 8080",
+    "dev": "vite --host 127.0.0.1 --port 8080",
     "doctor": "npm run lint && npm run test && npm run curriculum:lint && npm run sat:coverage:strict && npm run build",
     "dev:host": "vite --host 127.0.0.1 --port 8080",
     "preview:live": "npm run build && vite preview",
     "build": "tsc -b && vite build",
+    "build:public": "VITE_APP_PROFILE=public npm run build",
     "lint": "eslint .",
-    "preview": "vite preview",
+    "preview": "vite preview --host 127.0.0.1 --port 8080",
     "test": "vitest run",
     "openrouter:check": "node scripts/check-openrouter.mjs",
     "openrouter:apply": "node scripts/apply-openrouter-key-from-env.mjs",
@@ -45,6 +46,8 @@
     "sat:coverage:strict": "tsx scripts/sat-skill-coverage.mts --strict",
     "sat:coverage:stretch": "tsx scripts/sat-skill-coverage.mts --target=8",
     "test:e2e": "playwright test",
+    "test:e2e:public": "PLAYWRIGHT_PROFILE=public playwright test",
+    "test:e2e:all": "npm run test:e2e && npm run test:e2e:public",
     "version:bump": "node scripts/bump-version.mjs patch",
     "version:bump:minor": "node scripts/bump-version.mjs minor"
   },

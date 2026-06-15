@@ -2,6 +2,7 @@ import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 import path from "node:path";
+import { LEARN_DEV_HOST, LEARN_DEV_PORT } from "./src/lib/devPorts";
 
 export default defineConfig({
   base: process.env.VITE_BASE_PATH ?? "/",
@@ -12,13 +13,13 @@ export default defineConfig({
     },
   },
   server: {
-    port: 8080,
-    host: "127.0.0.1",
+    port: LEARN_DEV_PORT,
+    host: LEARN_DEV_HOST,
     strictPort: true,
   },
   preview: {
-    port: 8080,
-    host: "127.0.0.1",
+    port: LEARN_DEV_PORT,
+    host: LEARN_DEV_HOST,
     strictPort: true,
   },
   build: {

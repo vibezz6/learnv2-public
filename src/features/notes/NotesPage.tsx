@@ -8,6 +8,7 @@ import {
   OFFICE_HOURS_TAGLINE,
 } from "@/lib/notesOfficeHours";
 import { getSubjectAccent } from "@/lib/subjectAccent";
+import { cn } from "@/lib/cn";
 import {
   AlertCircle,
   BookOpen,
@@ -144,7 +145,10 @@ export function NotesPage() {
 
   return (
     <FocusShell active={focusMode}>
-      <PageContainer size="narrow" className="space-y-8 md:space-y-10">
+      <PageContainer
+        size="narrow"
+        className={cn("space-y-6 md:space-y-8", focusMode && "pt-2")}
+      >
         {focusMode ? (
           <FocusStudyBar
             backTo={lessonPath}

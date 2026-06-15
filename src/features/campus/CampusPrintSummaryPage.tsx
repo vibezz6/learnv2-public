@@ -33,6 +33,7 @@ export function CampusPrintSummaryPage() {
     <>
       <style>{`
         @media print {
+          @page { margin: 0.65in 0.75in; size: letter; }
           body * { visibility: hidden; }
           #print-summary-root, #print-summary-root * { visibility: visible; }
           #print-summary-root {
@@ -42,9 +43,30 @@ export function CampusPrintSummaryPage() {
             width: 100%;
             background: white !important;
             color: black !important;
+            padding: 0 !important;
+          }
+          #print-summary-root h1,
+          #print-summary-root h2,
+          #print-summary-root h3 {
+            color: black !important;
+            break-after: avoid;
+            page-break-after: avoid;
           }
           .print-hide { display: none !important; }
-          .print-school-block { break-inside: avoid; page-break-inside: avoid; }
+          .print-school-block {
+            break-inside: avoid;
+            page-break-inside: avoid;
+            margin-bottom: 1.25rem;
+          }
+          .print-essay-row {
+            break-inside: avoid;
+            page-break-inside: avoid;
+          }
+          .print-schools-table th:nth-child(1) { width: 28%; }
+          .print-schools-table th:nth-child(2) { width: 18%; }
+          .print-schools-table th:nth-child(3) { width: 18%; }
+          .print-schools-table th:nth-child(4) { width: 12%; }
+          .print-schools-table th:nth-child(5) { width: 24%; }
         }
       `}</style>
       <PageContainer size="lg" className="space-y-7 print:max-w-none">
@@ -88,7 +110,7 @@ export function CampusPrintSummaryPage() {
                 <h2 className="text-sm font-semibold uppercase tracking-wide text-[var(--text-heading)] print:text-black">
                   Schools
                 </h2>
-                <table className="mt-3 w-full border-collapse text-left text-sm">
+                <table className="print-schools-table mt-3 w-full border-collapse text-left text-sm">
                   <thead>
                     <tr className="border-b border-[var(--rule)] print:border-black">
                       <th className="py-2 pr-3 font-medium">School</th>
@@ -143,7 +165,7 @@ export function CampusPrintSummaryPage() {
                     </h3>
                     <ul className="mt-2 space-y-1 text-sm">
                       {schoolEssays.map((essay) => (
-                        <li key={essay.id}>
+                        <li key={essay.id} className="print-essay-row">
                           {essay.title} — {ESSAY_STATUS_LABELS[essay.status]}
                           {essay.dueDate ? ` · due ${essay.dueDate}` : ""}
                         </li>
