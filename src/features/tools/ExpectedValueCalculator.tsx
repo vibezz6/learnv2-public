@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { BarChart3 } from "lucide-react";
-import { Button, Card, PageContainer, PageHeader } from "@/components/ui";
+import { Button, Card, Field, Input, PageContainer, PageHeader } from "@/components/ui";
 import { cn } from "@/lib/cn";
 
 export function ExpectedValueCalculator() {
@@ -55,26 +55,26 @@ export function ExpectedValueCalculator() {
       <div className="flex flex-col gap-3">
         {scenarios.map((s, i) => (
           <div key={i} className="flex items-end gap-2">
-            <div className="flex-1">
-              <label className="mb-1 block text-xs text-[var(--text-muted)]">Probability (%)</label>
-              <input
-                type="number"
-                value={s.probability}
-                aria-label="Probability percentage"
-                onChange={(e) => updateScenario(i, "probability", e.target.value)}
-                className="w-full rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--bg-input)] px-2 py-1.5 text-sm text-[var(--text)] outline-none transition focus:border-[var(--accent-border)]"
-              />
-            </div>
-            <div className="flex-1">
-              <label className="mb-1 block text-xs text-[var(--text-muted)]">Outcome ($)</label>
-              <input
-                type="number"
-                value={s.outcome}
-                aria-label="Outcome in dollars"
-                onChange={(e) => updateScenario(i, "outcome", e.target.value)}
-                className="w-full rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--bg-input)] px-2 py-1.5 text-sm text-[var(--text)] outline-none transition focus:border-[var(--accent-border)]"
-              />
-            </div>
+            <Field label="Probability (%)" className="flex-1">
+              {(id) => (
+                <Input
+                  id={id}
+                  type="number"
+                  value={s.probability}
+                  onChange={(e) => updateScenario(i, "probability", e.target.value)}
+                />
+              )}
+            </Field>
+            <Field label="Outcome ($)" className="flex-1">
+              {(id) => (
+                <Input
+                  id={id}
+                  type="number"
+                  value={s.outcome}
+                  onChange={(e) => updateScenario(i, "outcome", e.target.value)}
+                />
+              )}
+            </Field>
             {scenarios.length > 1 && (
               <Button
                 variant="secondary"

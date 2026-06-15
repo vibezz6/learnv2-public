@@ -13,8 +13,8 @@ then you record progress so the next session picks up cleanly.
 
 ## Current position
 
-> **B01–B116 done.** Last session: Public slim app profile.
-> Local dev: `npm run dev` → http://127.0.0.1:8080. Run `npm run doctor` from the repo root. Version **v2.12.2**.
+> **B01–B184 done.** Last session: OSS / ship confidence (B173–B184).
+> Local dev: `npm run dev` → http://127.0.0.1:8080. Run `npm run doctor` from the repo root. Version **v2.16.0**.
 > **Public deploy:** `VITE_APP_PROFILE=public` — math/CS/probability only; no SAT or college.
 > **Simple mode:** Settings → Interface — calmer Today; Full mode restores all cards.
 > **Scope:** computer/desktop study loop only — no new mobile nav, strips, or 480px layout batches until explicitly requested.
@@ -80,7 +80,7 @@ npm run sat:coverage:stretch  # optional: report skills below 8 MC (non-blocking
 npm run dev      # smoke test http://127.0.0.1:8080, then stop
 ```
 
-Optional: `npm run test:e2e` (Playwright) for end-to-end smoke.
+Optional: `npm run test:e2e` (Playwright) for end-to-end smoke; `npm run test:e2e:public` for the public-profile build; `npm run test:e2e:all` runs both.
 
 **Desktop a11y spot-check (each release):** keyboard-only at `md+` on `/`, `/sat/drill`, `/subjects/sat-prep#skills`, and ⌘K (trap, arrows, focus restore). Record issues in session log if any.
 
@@ -471,7 +471,243 @@ Optional: `npm run test:e2e` (Playwright) for end-to-end smoke.
 
 ---
 
-## Future ideas (after B116)
+## S. Private UI polish (B117–B140) — done
+
+- [x] **B117** — Trading Lab token fix (`--danger`, `--bg-sunken`).
+- [x] **B118** — Skill tree `coming_soon` status + shared `skillNodeStatus.ts`.
+- [x] **B119** — Dynamic SAT track hero stats from enrolled track.
+- [x] **B120** — Breadcrumb friendly subject names.
+- [x] **B121** — Stats chart `role="img"` + `aria-label`.
+- [x] **B122** — Subjects filter `aria-pressed` + search label.
+- [x] **B123** — Skill tree zoom reset label; disabled nodes not `href="#"`.
+- [x] **B124** — SAT `coming_soon` hero empty state in `satDailyStudy`.
+- [x] **B125** — Remove dead `PlaceholderPage`.
+- [x] **B126** — Page rhythm normalization (hub `lg` + `space-y-7`).
+- [x] **B127** — Border token consolidation via shared `Field`/`Input`.
+- [x] **B128** — Calculator forms use `Field` + `Input` focus ring.
+- [x] **B129** — PageHeader divider policy in `docs/ui-ia-cutover.md`.
+- [x] **B130** — Today dashboard cohesion (`lg` + `space-y-7`).
+- [x] **B131** — Week plan row polish (inherits B126 rhythm).
+- [x] **B132** — SAT mastery table column headers.
+- [x] **B133** — SAT study surfaces aligned (`md` + `space-y-6`).
+- [x] **B134** — College hub + checklist rhythm.
+- [x] **B135** — Essay tracker + application package (unchanged affordances).
+- [x] **B136** — Print summary CSS polish.
+- [x] **B137** — Stats section rhythm; analytics collapsed by default.
+- [x] **B138** — Lesson/quiz/notes focus-shell spacing (`space-y-6`, `pt-2`).
+- [x] **B139** — Author tools collapsed (Settings drafts, SAT gap manifest).
+- [x] **B140** — E2E `b117-s.spec.ts` + release v2.13.0.
+
+**Verify §S:** Trading Lab tokens → skill tree Coming soon → SAT hero track stats → breadcrumb names → chart a11y → `npm run doctor` + `npm run test:e2e`.
+
+**What NOT to do next:** Mobile redesign; backend/sync; bulk SAT MC authoring; study intent driving Daily 5.
+
+---
+
+## T. Mastery and stats depth (B141–B148) — done
+
+- [x] **B141** — Mastery row scanability — align Sec/Skill/Signals/Action columns on `md+`.
+  - Files: [SatSkillMasterySection.tsx](src/features/sat/SatSkillMasterySection.tsx).
+  - Verify: `/subjects/sat-prep#skills` rows line up with header row.
+
+- [x] **B142** — Weakness sparkline data — `getSkillTrend(skillId)` from mistakes + diagnostic history.
+  - Files: [satSkillMastery.ts](src/lib/satSkillMastery.ts).
+  - Verify: unit test with mock mistakes returns trend points.
+
+- [x] **B143** — Sparkline UI in mastery rows (SVG, `prefers-reduced-motion` fallback).
+  - Files: [SatSkillMasterySection.tsx](src/features/sat/SatSkillMasterySection.tsx).
+  - Verify: sparkline when ≥2 points; hidden under reduced motion.
+
+- [x] **B144** — Stats mistake bars → drill deep-link audit (`?skill=` on every bar).
+  - Files: [MistakeCategoriesBars.tsx](src/features/stats/widgets/MistakeCategoriesBars.tsx), [StatsPage.tsx](src/features/stats/StatsPage.tsx).
+  - Verify: click bar on `/stats` → drill with skill param.
+
+- [x] **B145** — Stats "Deeper analytics" collapsed by default + summary line.
+  - Files: [StatsPage.tsx](src/features/stats/StatsPage.tsx).
+  - Verify: section collapsed on load; expand works.
+
+- [x] **B146** — SAT hub weakest-skill chip + drill CTA matches mastery table.
+  - Files: [SubjectDetailPage.tsx](src/features/subjects/SubjectDetailPage.tsx).
+  - Verify: hero "Drill it" targets same skill as mastery weakest row.
+
+- [x] **B147** — Unit tests for trend + weakness ranking edge cases.
+  - Files: [satSkillMastery.test.ts](src/lib/satSkillMastery.test.ts).
+  - Verify: `npm test` green.
+
+- [x] **B148** — E2E `e2e/b141-t.spec.ts` — mastery headers + stats a11y regression.
+  - Verify: `npm run test:e2e` green. Release **v2.14.0**.
+
+**Verify §T:** mastery sparklines → stats drill-through → `npm run doctor` + e2e.
+
+---
+
+## U. Campus and print polish (B149–B156) — done
+
+- [x] **B149** — Print summary `@page` margins; avoid orphaned essay rows.
+  - Files: [CampusPrintSummaryPage.tsx](src/features/campus/CampusPrintSummaryPage.tsx).
+  - Verify: print preview — no clipped headers mid-page.
+
+- [x] **B150** — Print summary school table column widths + page-break rules.
+  - Verify: multi-school export prints cleanly.
+
+- [x] **B151** — Campus submitted/archived school card states clearer.
+  - Files: [CampusServicesPage.tsx](src/features/campus/CampusServicesPage.tsx).
+  - Verify: toggle archived; submitted badge readable.
+
+- [x] **B152** — Application package essay status row hierarchy.
+  - Files: [ApplicationPackagePage.tsx](src/features/campus/ApplicationPackagePage.tsx).
+  - Verify: package page scannable at a glance.
+
+- [x] **B153** — Essay tracker final/submitted ratio badge polish.
+  - Verify: badge matches package status.
+
+- [x] **B154** — Week plan college package links when blocking ≤7d.
+  - Files: [WeekPlanCard.tsx](src/features/dashboard/widgets/WeekPlanCard.tsx), [weekPlan.ts](src/lib/weekPlan.ts).
+  - Verify: college deadline row shows package CTA.
+
+- [x] **B155** — Print summary discoverability from package (≤2 clicks).
+  - Verify: reach `/campus/print-summary` from package.
+
+- [x] **B156** — E2E `e2e/b149-u.spec.ts` campus print smoke.
+  - Verify: e2e green. Release **v2.14.1**.
+
+**Verify §U:** campus print preview + package flow → e2e.
+
+---
+
+## V. Cross-tab sync (B157–B162) — done
+
+- [x] **B157** — `storage` event listener for external `localStorage` writes.
+  - Files: new [crossTabSync.ts](src/lib/crossTabSync.ts).
+  - Verify: unit test with mocked storage event.
+
+- [x] **B158** — Rehydrate progress + preferences on cross-tab change.
+  - Files: [progress.ts](src/stores/progress.ts), [preferences.ts](src/stores/preferences.ts).
+  - Verify: Tab A completes lesson; Tab B Today updates without reload.
+
+- [x] **B159** — Wire cross-tab into `notifyDataUpdated()` / dashboard widgets.
+  - Files: [dataSync.ts](src/lib/dataSync.ts), [DashboardPage.tsx](src/features/dashboard/DashboardPage.tsx).
+  - Verify: week plan strip updates cross-tab.
+
+- [x] **B160** — Debounce + ignore self-origin writes (no feedback loop).
+  - Verify: manual two-tab test — no infinite rehydrate.
+
+- [x] **B161** — Settings note: multiple tabs sync on focus.
+  - Files: [SettingsPage.tsx](src/features/settings/SettingsPage.tsx).
+  - Verify: copy visible in Local data section.
+
+- [x] **B162** — E2E two-context Playwright test.
+  - Files: `e2e/b157-v.spec.ts`.
+  - Verify: e2e green. Release **v2.14.2**.
+
+**Verify §V:** two browser tabs — lesson complete propagates.
+
+---
+
+## W. Data safety + keyboard (B163–B168) — done
+
+- [x] **B163** — Import partial key set — report skipped keys clearly.
+  - Files: [backupFormat.ts](src/lib/backupFormat.ts), Settings import UI.
+  - Verify: import missing `learnv2_progress` → warning.
+
+- [x] **B164** — Import version mismatch messaging.
+  - Verify: test v2 backup into v2.13 app.
+
+- [x] **B165** — Corrupt single key quarantine without wiping siblings.
+  - Files: [storageJson.ts](src/lib/storageJson.ts).
+  - Verify: corrupt preferences; progress intact.
+
+- [x] **B166** — Export includes `exportedAt` timestamp.
+  - Verify: export JSON has `exportedAt`.
+
+- [x] **B167** — SAT skill tree keyboard roving tabindex + Enter.
+  - Files: [SubjectDetailPage.tsx](src/features/subjects/SubjectDetailPage.tsx).
+  - Verify: keyboard navigate 3 nodes.
+
+- [x] **B168** — ⌘K keyboard regression e2e.
+  - Verify: e2e green. Release **v2.14.3**.
+
+**Verify §W:** backup round-trip edge cases + keyboard SAT tree.
+
+---
+
+## X. Integration tests (B169–B172) — done
+
+- [x] **B169** — SAT loop e2e: hub → mistake → drill weakest.
+- [x] **B170** — College blocking e2e: deadline ≤7d → package CTA, drill hidden.
+- [x] **B171** — Integration test: mastery + drill schedule after diagnostic.
+- [x] **B172** — Release v2.15.0 + desktop a11y spot-check.
+
+**Verify §X:** `npm run doctor` + full e2e + manual 4-route keyboard pass.
+
+---
+
+## Y. OSS / ship confidence (B173–B184) — done
+
+- [x] **B173** — Dedicated ⌘K keyboard e2e (closes B168 gap).
+  - Files: new `e2e/b173-y.spec.ts`.
+  - Steps: `ControlOrMeta+K` toggle; ArrowDown/ArrowUp change `aria-activedescendant`; Enter navigates; Escape closes with focus restore to trigger.
+  - Verify: `npm run test:e2e -- e2e/b173-y.spec.ts` green.
+
+- [x] **B174** — Integration test: diagnostic → mastery + drill schedule (closes B171 gap).
+  - Files: new `src/lib/satDiagnosticIntegration.test.ts`.
+  - Steps: complete Draft 1 → `getSatSkillMastery` shows diagnostic on weak skill; log mistake → `getNextDrillCategory` targets same skill.
+  - Verify: `npm test -- satDiagnosticIntegration` green.
+
+- [x] **B175** — Two-build npm scripts + Playwright profile split.
+  - Files: [package.json](package.json), [playwright.config.ts](playwright.config.ts).
+  - Steps: add `build:public`, `test:e2e:public`; `PLAYWRIGHT_PROFILE=public` runs `*.public.spec.ts` against public build.
+  - Verify: `npm run build:public` + `npm run test:e2e:public` green.
+
+- [x] **B176** — Public profile e2e smoke.
+  - Files: `e2e/public-profile.public.spec.ts`.
+  - Steps: no SAT/College nav; `/sat/*` redirects home; Settings has daily goal only; subjects = math/cs/probability.
+  - Verify: `npm run test:e2e:public` green.
+
+- [x] **B177** — PWA smoke e2e (full build).
+  - Files: `e2e/pwa.spec.ts`.
+  - Steps: manifest link present; service worker registers on production preview.
+  - Verify: `npm run test:e2e -- e2e/pwa.spec.ts` green.
+
+- [x] **B178** — gitleaks in CI.
+  - Files: [.github/workflows/ci.yml](.github/workflows/ci.yml), `.gitleaks.toml`.
+  - Steps: scan on push/PR; allowlist `.env.example` placeholders.
+  - Verify: `gitleaks detect --source . --config .gitleaks.toml` exits 0 locally.
+
+- [x] **B179** — trufflehog in CI.
+  - Files: [.github/workflows/ci.yml](.github/workflows/ci.yml).
+  - Steps: verified-secrets scan on full history; non-blocking on example keys only.
+  - Verify: CI `secrets` job green.
+
+- [x] **B180** — README two-build docs.
+  - Files: [README.md](README.md).
+  - Steps: document full vs `VITE_APP_PROFILE=public` builds, commands, and what each deploy exposes.
+  - Verify: README mentions `build:public` and profile matrix.
+
+- [x] **B181** — learnv2-public sync script + handoff update.
+  - Files: `scripts/sync-public-repo.mjs`, [docs/session-handoff-public-slim-2026-06.md](docs/session-handoff-public-slim-2026-06.md).
+  - Steps: push current HEAD to `public` remote on a dated `sync/*` branch for PR; document workflow.
+  - Verify: `node scripts/sync-public-repo.mjs --dry-run` prints branch + PR instructions.
+
+- [x] **B182** — CI: public build + public e2e job.
+  - Files: [.github/workflows/ci.yml](.github/workflows/ci.yml).
+  - Steps: `npm run build:public` in doctor or separate job; `npm run test:e2e:public` in e2e job.
+  - Verify: CI matrix green.
+
+- [x] **B183** — CHANGELOG §Y entry.
+  - Files: [CHANGELOG.md](CHANGELOG.md).
+  - Verify: Unreleased section documents B173–B182.
+
+- [x] **B184** — Release v2.16.0 + desktop a11y spot-check.
+  - Verify: `npm run doctor` + `npm run test:e2e` + `npm run test:e2e:public` green.
+
+**Verify §Y:** two-build e2e (full + public) → secret scanners in CI → README/sync docs → v2.16.0.
+
+**Deferred (§Z+):** learnv2-public SAT/college asset strip; mobile status row; stretch 10 MC bulk authoring.
+
+---
+
+## Future ideas (after B184)
 
 - **Stretch 10 MC/skill** — `sat:coverage:stretch` is green; defer bulk authoring.
 - Print CSS polish; mastery sparklines / table redesign; PWA two-build e2e; compact mobile status row.
@@ -480,6 +716,8 @@ Optional: `npm run test:e2e` (Playwright) for end-to-end smoke.
 
 Append newest at the top. Format: `YYYY-MM-DD — batches — notes`.
 
+- 2026-06-14 — B173–B184 — OSS/ship confidence: ⌘K e2e, diagnostic→mastery integration test, two-build e2e (full+public), PWA SW fix + smoke, gitleaks/trufflehog CI, README two-profile docs, sync-public-repo script, v2.16.0. 48 full + 4 public e2e, doctor green.
+- 2026-06-14 — B141–B172 — Study-loop depth: mastery sparklines, campus/print polish, cross-tab sync, backup edges, integration e2e, v2.15.0. Manual smoke: SAT hub, Stats, Campus print, Settings — green.
 - 2026-06-14 — B116 — Public app profile: math/CS/probability only; no SAT or college leaks. v2.12.2.
 - 2026-06-14 — B112–B115 — Simple mode Settings toggle; calmer Today/SAT/College; onboarding CTA to Today. v2.12.1.
 - 2026-05-31 — B105–B111 — Today priority model, intent-aware hero fit, less crowded Today, week plan copy, lighter ⌘K, naming/docs truth, focused tests.
@@ -509,7 +747,7 @@ Append newest at the top. Format: `YYYY-MM-DD — batches — notes`.
 
 - Reminders fire **only while a Learn v2 browser tab is open** (no push server) — by design for the local-only model; now stated in Settings (B07) and guarded against cross-midnight false nags (B08).
 - Daily 5 / drill node-record pollution is fixed (B06): they no longer persist a node (`persistAttempt=false`) and any legacy `sat-daily-*` / `sat-drill-*` node entries are stripped on rehydrate. Their per-day quiz-progress keys clear on finish.
-- Version is synced at **2.12.1** across `package.json`, `src/lib/version.ts`, and the SW cache; use `node scripts/bump-version.mjs patch|minor|set X.Y.Z` for the next release so all three stay in lockstep.
+- Version is synced at **2.16.0** across `package.json`, `src/lib/version.ts`, and the SW cache; use `node scripts/bump-version.mjs patch|minor|set X.Y.Z` for the next release so all three stay in lockstep.
 - Lint is at **0 warnings** (B31). The 4 former `exhaustive-deps` warnings were intentional cache-busters and are now documented with scoped `eslint-disable` + reason comments — do not "fix" them by removing the dep (that reintroduces stale UI).
 - Dialogs share the `Modal` shell (B34): Escape + backdrop + Tab focus trap + initial focus + focus restore. New dialogs should use `Modal` (or `useFocusTrap`) rather than hand-rolling an overlay.
 - Bottom-stack layering is governed by the `--z-*` tokens in `index.css` (B37); keep new fixed bottom elements on that scale.

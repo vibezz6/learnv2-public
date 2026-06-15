@@ -76,7 +76,7 @@ export function SubjectsPage() {
   }, [filterId, query, sort, summaries]);
 
   return (
-    <PageContainer size="lg" className="space-y-8">
+    <PageContainer size="lg" className="space-y-7">
       <PageHeader
         eyebrow={`${manifest.length} subjects`}
         title="Subjects"
@@ -95,6 +95,7 @@ export function SubjectsPage() {
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search subjects…"
+            aria-label="Search subjects"
             className="h-10 w-full rounded-[var(--radius)] border border-[var(--border)] bg-[var(--bg-elevated)] pl-9 pr-3 text-sm outline-none focus:border-[var(--accent-border)]"
           />
         </div>
@@ -215,6 +216,7 @@ function FilterPill({
     <button
       type="button"
       onClick={onClick}
+      aria-pressed={active}
       className={cn(
         "rounded-full border px-3 py-1 text-xs transition-colors",
         active

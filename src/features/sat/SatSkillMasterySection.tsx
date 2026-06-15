@@ -7,6 +7,7 @@ import {
   getLatestDiagnosticAttempt,
   getSatSkillMastery,
   type SatSkillMasteryRow,
+  type SkillTrendPoint,
 } from "@/lib/satSkillMastery";
 import { ROUTES } from "@/app/navigation";
 
@@ -16,64 +17,144 @@ const SECTION_LABEL: Record<SatSkillMasteryRow["section"], string> = {
   general: "General",
 };
 
+const MASTERY_ROW_GRID =
+  "md:grid md:grid-cols-[2.5rem_minmax(0,1fr)_3.5rem_6rem_4rem] md:items-center md:gap-3";
+
 function diagnosticTone(pct: number): "success" | "warning" | "danger" {
   if (pct >= 70) return "success";
   if (pct >= 40) return "warning";
   return "danger";
 }
 
+function SkillTrendSparkline({ points }: { points: SkillTrendPoint[] }) {
+  const reducedMotion =
+    typeof window !== "undefined" &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  if (points.length < 2 || reducedMotion) {
+    return <span className="hidden md:block md:w-14" aria-hidden />;
+  }
+
+  const width = 56;
+  const height = 20;
+  const values = points.map((p) => p.value);
+  const min = Math.min(...values);
+  const max = Math.max(...values);
+  const range = max - min || 1;
+  const coords = values
+    .map((v, i) => {
+      const x = (i / (values.length - 1)) * width;
+      const y = height - ((v - min) / range) * (height - 4) - 2;
+      return `${x},${y}`;
+    })
+    .join(" ");
+
+  return (
+    <svg
+      width={width}
+      height={height}
+      viewBox={`0 0 ${width} ${height}`}
+      className="hidden shrink-0 text-[var(--accent)] md:block"
+      role="img"
+      aria-label={`Weakness trend, ${points.length} points`}
+    >
+      <polyline
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        points={coords}
+      />
+    </svg>
+  );
+}
+
+function SkillSignals({ row }: { row: SatSkillMasteryRow }) {
+  return (
+    <div className="flex flex-wrap items-center justify-end gap-1.5 md:contents">
+      <div className="flex flex-wrap items-center justify-end gap-1.5 md:col-start-4 md:justify-end">
+        {row.mistakeCount > 0 ? (
+          <Tag tone="warning" size="sm" mono>
+            {row.mistakeCount} missed
+          </Tag>
+        ) : null}
+        {row.diagnostic ? (
+          <Tag
+            tone={diagnosticTone(row.diagnostic.pct)}
+            size="sm"
+            mono
+            title={`${row.diagnostic.correct}/${row.diagnostic.total} on diagnostic`}
+          >
+            diag {row.diagnostic.pct}%
+          </Tag>
+        ) : null}
+        {row.drill?.due ? (
+          <Tag tone="accent" size="sm" mono>
+            due
+          </Tag>
+        ) : null}
+        {row.questionCount > 0 && row.questionCount < 5 ? (
+          <span
+            className="font-mono text-[11px] text-[var(--text-subtle)]"
+            title="Few practice questions for this skill"
+          >
+            {row.questionCount} Q{row.questionCount === 1 ? "" : "s"}
+          </span>
+        ) : null}
+      </div>
+    </div>
+  );
+}
+
+function SkillAction({ row }: { row: SatSkillMasteryRow }) {
+  if (row.mistakeCount > 0) {
+    return (
+      <Link to={`${ROUTES.satDrill}?skill=${row.skillId}`} className="md:justify-self-end">
+        <Button variant="secondary" size="sm">
+          Drill
+        </Button>
+      </Link>
+    );
+  }
+  if (row.questionCount > 0) {
+    return (
+      <span
+        className="font-mono text-[11px] text-[var(--text-subtle)] md:justify-self-end md:text-right"
+        title="Log a mistake to prioritize this skill"
+      >
+        log a miss
+      </span>
+    );
+  }
+  return (
+    <span
+      className="font-mono text-[11px] text-[var(--text-subtle)] md:justify-self-end md:text-right"
+      title="No practice questions for this skill yet"
+    >
+      needs questions
+    </span>
+  );
+}
+
 function SkillRow({ row }: { row: SatSkillMasteryRow }) {
   return (
-    <li className="flex flex-wrap items-center gap-x-3 gap-y-1.5 rounded-[var(--radius)] border border-[var(--rule)] bg-[var(--bg-panel)] px-3 py-2">
-      <span className="font-mono text-[10px] uppercase tracking-wider text-[var(--text-subtle)]">
+    <li
+      className={`rounded-[var(--radius)] border border-[var(--rule)] bg-[var(--bg-panel)] px-3 py-2 ${MASTERY_ROW_GRID}`}
+    >
+      <span className="font-mono text-[10px] uppercase tracking-wider text-[var(--text-subtle)] md:col-start-1">
         {SECTION_LABEL[row.section]}
       </span>
-      <span className="min-w-0 flex-1 truncate text-sm font-medium text-[var(--text-heading)]">
+      <span className="min-w-0 truncate text-sm font-medium text-[var(--text-heading)] md:col-start-2">
         {row.label}
       </span>
-      {row.mistakeCount > 0 ? (
-        <Tag tone="warning" size="sm" mono>
-          {row.mistakeCount} missed
-        </Tag>
-      ) : null}
-      {row.diagnostic ? (
-        <Tag
-          tone={diagnosticTone(row.diagnostic.pct)}
-          size="sm"
-          mono
-          title={`${row.diagnostic.correct}/${row.diagnostic.total} on diagnostic`}
-        >
-          diag {row.diagnostic.pct}%
-        </Tag>
-      ) : null}
-      {row.drill?.due ? (
-        <Tag tone="accent" size="sm" mono>
-          due
-        </Tag>
-      ) : null}
-      {row.questionCount > 0 && row.questionCount < 5 ? (
-        <span
-          className="font-mono text-[11px] text-[var(--text-subtle)]"
-          title="Few practice questions for this skill"
-        >
-          {row.questionCount} Q{row.questionCount === 1 ? "" : "s"}
-        </span>
-      ) : null}
-      {row.mistakeCount > 0 ? (
-        <Link to={`${ROUTES.satDrill}?skill=${row.skillId}`}>
-          <Button variant="secondary" size="sm">
-            Drill
-          </Button>
-        </Link>
-      ) : row.questionCount > 0 ? (
-        <span className="font-mono text-[11px] text-[var(--text-subtle)]" title="Log a mistake to prioritize this skill">
-          log a miss
-        </span>
-      ) : (
-        <span className="font-mono text-[11px] text-[var(--text-subtle)]" title="No practice questions for this skill yet">
-          needs questions
-        </span>
-      )}
+      <div className="md:col-start-3">
+        <SkillTrendSparkline points={row.trend} />
+      </div>
+      <SkillSignals row={row} />
+      <div className="mt-1.5 md:col-start-5 md:mt-0">
+        <SkillAction row={row} />
+      </div>
     </li>
   );
 }
@@ -131,6 +212,16 @@ export function SatSkillMasterySection({
                 Drill weakest
               </Button>
             </Link>
+          </div>
+          <div
+            className="hidden px-3 font-mono text-[10px] uppercase tracking-wider text-[var(--text-subtle)] md:grid md:grid-cols-[2.5rem_minmax(0,1fr)_3.5rem_6rem_4rem] md:gap-3"
+            aria-hidden
+          >
+            <span>Sec</span>
+            <span>Skill</span>
+            <span>Trend</span>
+            <span className="text-right">Signals</span>
+            <span className="text-right">Action</span>
           </div>
           <ul className="space-y-2">
             {tracked.map((row) => (

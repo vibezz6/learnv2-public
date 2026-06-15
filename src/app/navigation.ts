@@ -11,6 +11,7 @@ import {
   Star,
   Timer,
 } from "lucide-react";
+import { getManifestEntry } from "@/curriculum/loader";
 import { includeSat, includeCollege } from "@/lib/buildFeatures";
 
 export const ROUTES = {
@@ -217,16 +218,17 @@ export function resolveBreadcrumb(pathname: string): BreadcrumbCrumb[] {
   if (path.startsWith("/subjects/")) {
     const segments = path.split("/").filter(Boolean);
     const subjectId = segments[1];
+    const subjectName = getManifestEntry(subjectId)?.name ?? subjectId;
     if (segments.length >= 3) {
       return [
         { label: "Subjects", to: ROUTES.subjects },
-        { label: subjectId, to: `/subjects/${subjectId}` },
+        { label: subjectName, to: `/subjects/${subjectId}` },
         { label: "Lesson" },
       ];
     }
     return [
       { label: "Subjects", to: ROUTES.subjects },
-      { label: subjectId },
+      { label: subjectName },
     ];
   }
   if (path === ROUTES.tracks || path.startsWith("/tracks/")) return [{ label: "Tracks" }];

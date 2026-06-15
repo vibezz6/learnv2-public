@@ -102,7 +102,7 @@ export function DashboardPage() {
     showSpacedReview && priority.surface !== "review";
 
   return (
-    <PageContainer size="xl" className="space-y-6">
+    <PageContainer size="lg" className="space-y-7">
       <PageHeader title="Today" subtitle={pageSubtitle} divider={false} />
       {!simpleMode ? <StudyIntentPicker /> : null}
       {!simpleMode && stats ? <TodayMinimumStrip stats={stats} /> : null}

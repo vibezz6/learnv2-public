@@ -164,6 +164,14 @@ export function StatsPage() {
   const maxDay = Math.max(...last7Days.map((d) => d.minutes), 1);
   const weeklyTrend = stats ? getWeeklyTrend(stats.dailyMinutes) : [];
   const maxWeek = Math.max(...weeklyTrend.map((w) => w.totalMinutes), 1);
+  const last7ChartLabel =
+    last7Days.length > 0
+      ? `Study minutes for the last 7 days. ${last7Days.map((d) => `${d.label}: ${Math.round(d.minutes)} minutes`).join("; ")}.`
+      : "Study minutes for the last 7 days.";
+  const weeklyChartLabel =
+    weeklyTrend.length > 0
+      ? `Weekly study minutes for the last 8 weeks. ${weeklyTrend.map((w) => `${w.weekLabel}: ${Math.round(w.totalMinutes)} minutes`).join("; ")}.`
+      : "Weekly study minutes for the last 8 weeks.";
   const xpProgress = stats ? ((500 - stats.xpToNext) / 500) * 100 : 0;
   const unlockedCount = ALL_ACHIEVEMENTS.filter((a) => hasSeen(a)).length;
   const recommendations = useMemo(() => {
@@ -377,7 +385,7 @@ export function StatsPage() {
               <div className="min-w-0">
                 <p className="eyebrow-mono">Deeper analytics</p>
                 <p className="mt-0.5 text-sm text-[var(--text-muted)]">
-                  Heatmap, weekly trend, XP by subject, math visualizations.
+                  Optional charts — heatmap, weekly trend, XP breakdown. Collapsed by default.
                 </p>
               </div>
               {analyticsOpen ? (
@@ -407,7 +415,12 @@ export function StatsPage() {
                       <p className="eyebrow-mono">Last 7 days</p>
                       <span className="font-mono text-[11px] text-[var(--text-muted)]">minutes</span>
                     </div>
-                    <div className="flex min-w-0 items-end gap-2" style={{ height: 96 }}>
+                    <div
+                      className="flex min-w-0 items-end gap-2"
+                      style={{ height: 96 }}
+                      role="img"
+                      aria-label={last7ChartLabel}
+                    >
                       {last7Days.map((d) => (
                         <div key={d.label} className="flex flex-1 flex-col items-center gap-1">
                           <span className="font-mono text-[10px] tabular-nums text-[var(--text-subtle)]">
@@ -444,7 +457,12 @@ export function StatsPage() {
                         last 8 weeks
                       </span>
                     </div>
-                    <div className="flex min-w-0 items-end gap-2" style={{ height: 96 }}>
+                    <div
+                      className="flex min-w-0 items-end gap-2"
+                      style={{ height: 96 }}
+                      role="img"
+                      aria-label={weeklyChartLabel}
+                    >
                       {weeklyTrend.map((w) => (
                         <div key={w.weekLabel} className="flex flex-1 flex-col items-center gap-1">
                           <div

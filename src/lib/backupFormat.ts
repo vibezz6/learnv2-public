@@ -6,11 +6,25 @@ import {
 
 export const BACKUP_FORMAT_VERSION = 3;
 
+/** Core keys a full backup should include (warn when absent on import). */
+export const EXPECTED_BACKUP_KEYS = [
+  "learnv2_progress",
+  "learnv2_preferences",
+] as const;
+
+export function listMissingExpectedBackupKeys(
+  keys: Record<string, unknown>,
+): string[] {
+  return EXPECTED_BACKUP_KEYS.filter((key) => !(key in keys));
+}
+
 export interface BackupImportReport {
   restored: string[];
   skipped: string[];
   removed: string[];
+  missingExpected: string[];
   formatVersion: number;
+  versionNote?: string;
 }
 
 export interface BackupRestoreResult {
@@ -63,7 +77,15 @@ export function exportManagedStorage(storage: Storage = localStorage): string {
       keys[key] = storage.getItem(key);
     }
   }
-  return JSON.stringify({ version: BACKUP_FORMAT_VERSION, keys }, null, 2);
+  return JSON.stringify(
+    {
+      version: BACKUP_FORMAT_VERSION,
+      exportedAt: new Date().toISOString(),
+      keys,
+    },
+    null,
+    2,
+  );
 }
 
 export function restoreManagedStorageBackup(
@@ -78,7 +100,12 @@ export function restoreManagedStorageBackup(
       restored: [],
       skipped: [],
       removed: [],
+      missingExpected: listMissingExpectedBackupKeys(keysResult.keys),
       formatVersion: keysResult.version,
+      versionNote:
+        keysResult.version < BACKUP_FORMAT_VERSION
+          ? `Imported backup format v${keysResult.version}; current export is v${BACKUP_FORMAT_VERSION}.`
+          : undefined,
     };
     for (const [key] of Object.entries(keysResult.keys)) {
       if (!isManagedStorageKey(key)) {

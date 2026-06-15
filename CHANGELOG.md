@@ -2,7 +2,38 @@
 
 All notable changes to Learn v2 are documented here. Version numbers match `package.json`, `src/lib/version.ts`, and the PWA service worker cache name.
 
-## [Unreleased]
+## [2.16.0] - 2026-06-14
+
+### Added
+
+- OSS / ship confidence (B173–B184): dedicated ⌘K keyboard e2e, diagnostic→mastery→drill integration test, two-build Playwright (`test:e2e:public`), PWA manifest/SW smoke, gitleaks + trufflehog CI, `build:public` script, `sync-public-repo.mjs`, README two-profile docs.
+
+### Fixed
+
+- Service worker registration when the document is already past the `loading` state (late module load / preview).
+
+## [2.15.0] - 2026-06-14
+
+### Changed
+
+- Study-loop depth wave (B141–B172): SAT mastery sparklines and aligned table columns, stats drill-through and collapsed analytics, campus print/package polish, cross-tab localStorage sync, backup import reporting (`exportedAt`, missing keys, version notes), skill-tree keyboard navigation, integration e2e.
+
+### Added
+
+- `getSkillTrend()` and weakness sparklines on SAT mastery rows.
+- `crossTabSync.ts` — rehydrate progress/preferences when another tab writes storage.
+- E2E: `b141-t`, `b149-u`, `b157-v`, `b169-x`.
+
+## [2.13.0] - 2026-06-14
+
+### Changed
+
+- Private UI polish wave (B117–B140): design-token fixes, `coming_soon` skill-tree status, dynamic SAT track hero stats, breadcrumb display names, stats chart accessibility, page rhythm normalization, mastery table headers, print-summary CSS, author tooling collapsed by default, focus-shell spacing alignment.
+
+### Fixed
+
+- Trading Lab offline badge and code blocks use valid design tokens (`--danger`, `--bg-sunken`).
+- SAT daily study command shows explicit copy when the next track lesson is unpublished.
 
 ## [2.12.4] - 2026-06-14
 

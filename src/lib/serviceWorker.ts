@@ -17,7 +17,7 @@ export function applyServiceWorkerUpdate(): void {
 export function registerAppServiceWorker(): void {
   if (!("serviceWorker" in navigator) || !import.meta.env.PROD) return;
 
-  window.addEventListener("load", () => {
+  const register = () => {
     void navigator.serviceWorker
       .register(`${import.meta.env.BASE_URL}sw.js`.replace(/\/+/g, "/"))
       .then((reg) => {
@@ -44,10 +44,19 @@ export function registerAppServiceWorker(): void {
       .catch(() => {
         // optional offline shell
       });
-  });
+  };
 
+  if (document.readyState === "loading") {
+    window.addEventListener("load", register);
+  } else {
+    register();
+  }
+
+  const hadControllerAtLoad = !!navigator.serviceWorker.controller;
   let refreshing = false;
   navigator.serviceWorker.addEventListener("controllerchange", () => {
+    // First install should not reload; only apply waiting updates.
+    if (!hadControllerAtLoad) return;
     if (refreshing) return;
     refreshing = true;
     window.location.reload();

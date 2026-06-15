@@ -114,7 +114,7 @@ export function SettingsPage() {
     if (result.success) {
       const report = result.importReport;
       const summary = report
-        ? ` Restored ${report.restored.length} key${report.restored.length === 1 ? "" : "s"}${report.skipped.length ? `; skipped ${report.skipped.length}` : ""}.`
+        ? ` Restored ${report.restored.length} key${report.restored.length === 1 ? "" : "s"}${report.skipped.length ? `; skipped ${report.skipped.length}` : ""}${report.missingExpected.length ? `; missing ${report.missingExpected.join(", ")}` : ""}${report.versionNote ? ` ${report.versionNote}` : ""}.`
         : "";
       setMessage(
         (result.reloadRequired
@@ -376,13 +376,20 @@ export function SettingsPage() {
         </Section>
       )}
 
-      {/* ─────────────── Lesson drafts ─────────────── */}
-      <Section eyebrow="Lesson drafts" title="Author + review tool" divider>
-        <LessonDraftWorkspace onMessage={setMessage} />
-      </Section>
+      <details className="min-w-0">
+        <summary className="eyebrow-mono cursor-pointer text-[var(--text-muted)] hover:text-[var(--text-heading)]">
+          Author tools — lesson drafts
+        </summary>
+        <div className="mt-4">
+          <LessonDraftWorkspace onMessage={setMessage} />
+        </div>
+      </details>
 
       {/* ─────────────── Local data ─────────────── */}
       <Section eyebrow="Local data" title="Activity log + storage health" divider>
+        <p className="text-sm text-[var(--text-muted)]">
+          Multiple tabs: changes from another Learn tab sync when you focus this window.
+        </p>
         <div className="space-y-4">
           <ActivityLogPanel />
           <StorageHealthPanel />

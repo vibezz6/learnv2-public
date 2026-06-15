@@ -19,6 +19,7 @@ import { TrackDetailHeader } from "@/features/tracks/TrackDetailHeader";
 import { useProgress } from "@/stores/progress";
 import { getLockTooltip } from "@/lib/lockRules";
 import { cn } from "@/lib/cn";
+import { isNodeNavDisabled } from "@/lib/skillNodeStatus";
 
 const trackIcons: Record<string, LucideIcon> = {
   "trending-up": TrendingUp,
@@ -157,54 +158,68 @@ export function TracksPage() {
           <div className="space-y-3">
             {lessons.map(({ index, subject, node }) => {
               const status = getNodeStatus(node);
-              const locked = status === "locked";
+              const disabled = isNodeNavDisabled(status);
               const byId = new Map(subject.nodes.map((n) => [n.id, n]));
-              const lockHint = locked
-                ? getLockTooltip(node, getNodeProgress, (id) => byId.get(id)?.name ?? id)
+              const lockHint = disabled
+                ? status === "locked"
+                  ? getLockTooltip(node, getNodeProgress, (id) => byId.get(id)?.name ?? id)
+                  : "This lesson is not published yet."
                 : null;
-              return (
-                <Link
-                  key={`${subject.id}-${node.id}`}
-                  to={locked ? "#" : `/subjects/${subject.id}/${node.id}`}
-                  className={locked ? "cursor-not-allowed" : ""}
-                  title={lockHint ?? undefined}
-                  onClick={locked ? (e) => e.preventDefault() : undefined}
+
+              const card = (
+                <Card
+                  className={cn(
+                    "flex items-start gap-5 transition hover:border-[var(--border-strong)]",
+                    disabled && "opacity-50",
+                  )}
                 >
-                  <Card
-                    className={cn(
-                      "flex items-start gap-5 transition hover:border-[var(--border-strong)]",
-                      locked && "opacity-50",
-                    )}
+                  <div
+                    className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full font-mono text-xs font-semibold"
+                    style={{
+                      background: `${track.color}18`,
+                      color: track.color,
+                    }}
                   >
-                    <div
-                      className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full font-mono text-xs font-semibold"
-                      style={{
-                        background: `${track.color}18`,
-                        color: track.color,
-                      }}
-                    >
-                      {index}
-                    </div>
-                    <div className="min-w-0 flex-1">
-                      <h2 className="font-medium text-[var(--text-heading)]">{node.name}</h2>
-                      <p className="mt-1 text-xs text-[var(--text-muted)]">{subject.name}</p>
-                      <p className="mt-2 line-clamp-2 text-xs leading-relaxed text-[var(--text-muted)]">
-                        {node.description}
-                      </p>
-                    </div>
-                    <div className="flex shrink-0 flex-col items-end gap-1.5">
-                      <span className="font-mono text-[11px] tabular-nums text-[var(--text-muted)]">
-                        {node.xpValue} XP
-                      </span>
-                      {status === "completed" && (
-                        <CheckCircle2 size={16} className="text-[var(--success)]" />
-                      )}
-                      {status === "available" && (
-                        <Circle size={16} className="text-[var(--text-muted)]" />
-                      )}
-                      {status === "locked" && <Lock size={16} className="text-[var(--text-muted)]" />}
-                    </div>
-                  </Card>
+                    {index}
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <h2 className="font-medium text-[var(--text-heading)]">{node.name}</h2>
+                    <p className="mt-1 text-xs text-[var(--text-muted)]">{subject.name}</p>
+                    <p className="mt-2 line-clamp-2 text-xs leading-relaxed text-[var(--text-muted)]">
+                      {node.description}
+                    </p>
+                  </div>
+                  <div className="flex shrink-0 flex-col items-end gap-1.5">
+                    <span className="font-mono text-[11px] tabular-nums text-[var(--text-muted)]">
+                      {node.xpValue} XP
+                    </span>
+                    {status === "completed" && (
+                      <CheckCircle2 size={16} className="text-[var(--success)]" />
+                    )}
+                    {status === "available" && (
+                      <Circle size={16} className="text-[var(--text-muted)]" />
+                    )}
+                    {status === "locked" && <Lock size={16} className="text-[var(--text-muted)]" />}
+                  </div>
+                </Card>
+              );
+
+              if (disabled) {
+                return (
+                  <div
+                    key={`${subject.id}-${node.id}`}
+                    className="cursor-not-allowed"
+                    title={lockHint ?? undefined}
+                    aria-disabled
+                  >
+                    {card}
+                  </div>
+                );
+              }
+
+              return (
+                <Link key={`${subject.id}-${node.id}`} to={`/subjects/${subject.id}/${node.id}`}>
+                  {card}
                 </Link>
               );
             })}

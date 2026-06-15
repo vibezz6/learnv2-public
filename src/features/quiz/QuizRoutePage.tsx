@@ -11,6 +11,7 @@ import {
 } from "@/components/ui";
 import { Quiz } from "@/features/quiz/QuizPage";
 import { getSubjectAccent } from "@/lib/subjectChrome";
+import { cn } from "@/lib/cn";
 import { usePreferences } from "@/stores/preferences";
 
 export function QuizRoutePage() {
@@ -54,7 +55,7 @@ export function QuizRoutePage() {
     <FocusShell active={focusMode}>
       <PageContainer
         size="narrow"
-        className="space-y-4"
+        className={cn("space-y-6", focusMode && "pt-2")}
         style={{ borderLeft: `3px solid ${accentColor}`, paddingLeft: "1rem" }}
       >
         {focusMode ? (

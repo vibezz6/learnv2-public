@@ -1,7 +1,11 @@
 import { describe, expect, it } from "vitest";
 import type { Subject } from "@/curriculum/types";
 import { SAT_MISTAKE_LOG_KEY } from "@/lib/satMistakeLog";
-import { countSatQuestionsBySkill, getSatSkillMastery } from "@/lib/satSkillMastery";
+import {
+  countSatQuestionsBySkill,
+  getSatSkillMastery,
+  getSkillTrend,
+} from "@/lib/satSkillMastery";
 
 function mapStorage(): Storage {
   const map = new Map<string, string>();
@@ -89,5 +93,62 @@ describe("satSkillMastery", () => {
 
     expect(rows.some((r) => r.skillId === "math-mixed")).toBe(false);
     expect(rows.some((r) => r.skillId === "test-strategy")).toBe(false);
+  });
+
+  it("builds weakness trend from mistakes and diagnostic", () => {
+    const storage = mapStorage();
+    storage.setItem(
+      SAT_MISTAKE_LOG_KEY,
+      JSON.stringify([
+        {
+          id: "m1",
+          date: "2026-05-29",
+          section: "math",
+          skillId: "linear-equations",
+          category: "Linear equations",
+          note: "x",
+          createdAt: 1000,
+        },
+        {
+          id: "m2",
+          date: "2026-05-30",
+          section: "math",
+          skillId: "linear-equations",
+          category: "Linear equations",
+          note: "y",
+          createdAt: 2000,
+        },
+      ]),
+    );
+
+    const trend = getSkillTrend("linear-equations", storage);
+    expect(trend.length).toBeGreaterThanOrEqual(2);
+    expect(trend[0]?.value).toBeLessThan(trend[1]?.value ?? 0);
+
+    const rows = getSatSkillMastery(subjects, storage);
+    const lin = rows.find((r) => r.skillId === "linear-equations");
+    expect(lin?.trend.length).toBeGreaterThanOrEqual(2);
+  });
+
+  it("ranks skills with more mistakes ahead of untouched skills", () => {
+    const storage = mapStorage();
+    storage.setItem(
+      SAT_MISTAKE_LOG_KEY,
+      JSON.stringify([
+        {
+          id: "m1",
+          date: "2026-05-29",
+          section: "math",
+          skillId: "linear-equations",
+          category: "Linear equations",
+          note: "x",
+          createdAt: 2,
+        },
+      ]),
+    );
+    const rows = getSatSkillMastery(subjects, storage);
+    const lin = rows.find((r) => r.skillId === "linear-equations");
+    const untouched = rows.find((r) => r.skillId === "sentence-boundaries");
+    expect(lin?.weaknessScore ?? 0).toBeGreaterThan(untouched?.weaknessScore ?? 0);
   });
 });

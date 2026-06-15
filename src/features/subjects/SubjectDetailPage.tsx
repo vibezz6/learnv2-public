@@ -1,15 +1,12 @@
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import { Link, useLocation, useParams } from "react-router-dom";
 import {
   ArrowRight,
   BookOpen,
   Calendar,
-  CheckCircle2,
   ChevronDown,
   ChevronUp,
-  Circle,
   ClipboardList,
-  Lock,
   Minus,
   Plus,
   Sparkles,
@@ -50,9 +47,20 @@ import { ROUTES } from "@/app/navigation";
 import { getLockTooltip } from "@/lib/lockRules";
 import { cn } from "@/lib/cn";
 import { useIsSimpleMode } from "@/lib/uiMode";
+import {
+  DEFAULT_TRACK_ID,
+  getTrackById,
+  getTrackProgress,
+} from "@/lib/campusHome";
+import { countAvailableTrackLessons } from "@/lib/trackIntegrity";
+import {
+  isNodeNavDisabled,
+  statusMeta,
+  type SkillNodeStatus,
+} from "@/lib/skillNodeStatus";
 import type { NodeProgress } from "@/stores/progress";
 
-type NodeStatus = "locked" | "available" | "completed";
+type NodeStatus = SkillNodeStatus;
 
 const NODE_W = 184;
 const NODE_H = 76;
@@ -142,47 +150,11 @@ function edgePath(from: { x: number; y: number }, to: { x: number; y: number }):
   return `M ${x1} ${y1} C ${midX} ${y1}, ${midX} ${y2}, ${x2} ${y2}`;
 }
 
-function statusMeta(status: NodeStatus) {
-  switch (status) {
-    case "completed":
-      return {
-        label: "Done",
-        icon: CheckCircle2,
-        nodeClass:
-          "border-[var(--success-border)] bg-[var(--bg-panel)] hover:border-[var(--success)]",
-        dotClass: "bg-[var(--success)]",
-        iconClass: "text-[var(--success)]",
-        textClass: "text-[var(--text-heading)]",
-        tagTone: "success" as const,
-      };
-    case "available":
-      return {
-        label: "Open",
-        icon: Circle,
-        nodeClass:
-          "border-[var(--accent-border)] bg-[var(--bg-panel)] hover:border-[var(--accent)]",
-        dotClass: "bg-[var(--accent)]",
-        iconClass: "text-[var(--accent)]",
-        textClass: "text-[var(--text-heading)]",
-        tagTone: "accent" as const,
-      };
-    default:
-      return {
-        label: "Locked",
-        icon: Lock,
-        nodeClass: "border-[var(--rule)] bg-[var(--bg-sunken)] opacity-70",
-        dotClass: "border border-[var(--rule-strong)] bg-[var(--bg-panel)]",
-        iconClass: "text-[var(--text-subtle)]",
-        textClass: "text-[var(--text-muted)]",
-        tagTone: "muted" as const,
-      };
-  }
-}
-
 function SkillTreeLegend() {
   const items: { status: NodeStatus; label: string }[] = [
     { status: "completed", label: "Done" },
     { status: "available", label: "Open" },
+    { status: "coming_soon", label: "Coming soon" },
     { status: "locked", label: "Locked" },
   ];
 
@@ -229,7 +201,9 @@ function SkillNodeTooltip({
   const lockHint =
     status === "locked"
       ? getLockTooltip(node, getNodeProgress, (id) => byId.get(id)?.name ?? id)
-      : null;
+      : status === "coming_soon"
+        ? "This lesson is not published yet."
+        : null;
 
   return (
     <div
@@ -328,7 +302,7 @@ function SkillTreeGraph({
         <Button variant="secondary" size="sm" className="h-8 w-8 p-0" onClick={zoomOut} aria-label="Zoom out">
           <Minus size={13} />
         </Button>
-        <Button variant="secondary" size="sm" className="h-8 min-w-12 px-2 font-mono" onClick={zoomReset}>
+        <Button variant="secondary" size="sm" className="h-8 min-w-12 px-2 font-mono" onClick={zoomReset} aria-label="Reset zoom">
           {Math.round(scale * 100)}%
         </Button>
         <Button variant="secondary" size="sm" className="h-8 w-8 p-0" onClick={zoomIn} aria-label="Zoom in">
@@ -378,31 +352,16 @@ function SkillTreeGraph({
             const pos = positions.get(node.id);
             if (!pos) return null;
             const status = getNodeStatus(node);
-            const locked = status === "locked";
-            const lockHint = locked
-              ? getLockTooltip(node, getNodeProgress, (id) => nodeById.get(id)?.name ?? id)
-              : null;
+            const disabled = isNodeNavDisabled(status);
+            const lockHint =
+              status === "locked"
+                ? getLockTooltip(node, getNodeProgress, (id) => nodeById.get(id)?.name ?? id)
+                : status === "coming_soon"
+                  ? "This lesson is not published yet."
+                  : null;
 
-            return (
-              <Link
-                key={node.id}
-                to={locked ? "#" : `/subjects/${subject.id}/${node.id}`}
-                className={cn(
-                  "group absolute block",
-                  locked
-                    ? "cursor-not-allowed"
-                    : "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-canvas)]",
-                )}
-                title={lockHint ?? undefined}
-                onClick={locked ? (e) => e.preventDefault() : undefined}
-                style={{
-                  left: pos.x + pad,
-                  top: pos.y + pad,
-                  width: NODE_W,
-                  height: NODE_H,
-                }}
-                aria-disabled={locked}
-              >
+            const card = (
+              <>
                 <SkillNodeTooltip
                   node={node}
                   status={status}
@@ -410,6 +369,38 @@ function SkillTreeGraph({
                   getNodeProgress={getNodeProgress}
                 />
                 <SkillNodeCard node={node} status={status} compact />
+              </>
+            );
+
+            const style = {
+              left: pos.x + pad,
+              top: pos.y + pad,
+              width: NODE_W,
+              height: NODE_H,
+            };
+
+            if (disabled) {
+              return (
+                <div
+                  key={node.id}
+                  className="group absolute block cursor-not-allowed"
+                  title={lockHint ?? undefined}
+                  style={style}
+                  aria-disabled
+                >
+                  {card}
+                </div>
+              );
+            }
+
+            return (
+              <Link
+                key={node.id}
+                to={`/subjects/${subject.id}/${node.id}`}
+                className="group absolute block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-canvas)]"
+                style={style}
+              >
+                {card}
               </Link>
             );
           })}
@@ -431,8 +422,48 @@ function SkillNodeList({
   getNodeProgress: (nodeId: string) => NodeProgress;
 }) {
   const nodeById = useMemo(() => new Map(subject.nodes.map((n) => [n.id, n])), [subject.nodes]);
+  const linkRefs = useRef<(HTMLAnchorElement | null)[]>([]);
+  const navigableIndexes = useMemo(
+    () =>
+      nodes
+        .map((node, index) => ({ node, index }))
+        .filter(({ node }) => !isNodeNavDisabled(getNodeStatus(node)))
+        .map(({ index }) => index),
+    [nodes, getNodeStatus],
+  );
+
+  const focusNavigable = useCallback(
+    (position: number) => {
+      const index = navigableIndexes[position];
+      if (index == null) return;
+      linkRefs.current[index]?.focus();
+    },
+    [navigableIndexes],
+  );
+
+  const handleListKeyDown = useCallback(
+    (event: KeyboardEvent) => {
+      if (navigableIndexes.length === 0) return;
+      const activeIndex = linkRefs.current.findIndex((el) => el === document.activeElement);
+      const navPos = navigableIndexes.indexOf(activeIndex);
+      if (event.key === "ArrowDown") {
+        event.preventDefault();
+        focusNavigable(navPos < 0 ? 0 : Math.min(navPos + 1, navigableIndexes.length - 1));
+      } else if (event.key === "ArrowUp") {
+        event.preventDefault();
+        focusNavigable(navPos < 0 ? navigableIndexes.length - 1 : Math.max(navPos - 1, 0));
+      }
+    },
+    [focusNavigable, navigableIndexes],
+  );
+
   return (
-    <div className="relative space-y-0">
+    <div
+      className="relative space-y-0"
+      role="list"
+      aria-label="Skill tree lessons"
+      onKeyDown={handleListKeyDown}
+    >
       <div
         className="absolute bottom-4 left-[11px] top-4 w-px bg-[var(--rule-strong)]"
         aria-hidden
@@ -440,23 +471,48 @@ function SkillNodeList({
       {nodes.map((node, index) => {
         const status = getNodeStatus(node);
         const meta = statusMeta(status);
-        const locked = status === "locked";
-        const lockHint = locked
-          ? getLockTooltip(node, getNodeProgress, (id) => nodeById.get(id)?.name ?? id)
-          : null;
+        const disabled = isNodeNavDisabled(status);
+        const lockHint =
+          status === "locked"
+            ? getLockTooltip(node, getNodeProgress, (id) => nodeById.get(id)?.name ?? id)
+            : status === "coming_soon"
+              ? "This lesson is not published yet."
+              : null;
+
+        const card = <SkillNodeCard node={node} status={status} />;
+
+        if (disabled) {
+          return (
+            <div
+              key={node.id}
+              className={cn("relative block cursor-not-allowed pl-8", index > 0 && "mt-3")}
+              aria-disabled
+              title={lockHint ?? undefined}
+            >
+              <span
+                className={cn(
+                  "absolute left-0 top-5 z-[1] h-6 w-6 rounded-full border-2 border-[var(--bg-canvas)]",
+                  meta.dotClass,
+                )}
+                aria-hidden
+              />
+              {card}
+            </div>
+          );
+        }
 
         return (
           <Link
             key={node.id}
-            to={locked ? "#" : `/subjects/${subject.id}/${node.id}`}
+            ref={(el) => {
+              linkRefs.current[index] = el;
+            }}
+            to={`/subjects/${subject.id}/${node.id}`}
             className={cn(
-              "relative block pl-8",
-              locked ? "cursor-not-allowed" : "group",
+              "relative block pl-8 group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]",
               index > 0 && "mt-3",
             )}
-            aria-disabled={locked}
-            title={lockHint ?? undefined}
-            onClick={locked ? (e) => e.preventDefault() : undefined}
+            role="listitem"
           >
             <span
               className={cn(
@@ -465,7 +521,7 @@ function SkillNodeList({
               )}
               aria-hidden
             />
-            <SkillNodeCard node={node} status={status} />
+            {card}
           </Link>
         );
       })}
@@ -489,8 +545,17 @@ function unavailableDescription(reason: Exclude<LoadSubjectResult["status"], "ok
   }
 }
 
-function SatHeroBand({ subject, completed }: { subject: Subject; completed: number }) {
+function SatHeroBand({
+  subject,
+  completed,
+  getNodeStatus,
+}: {
+  subject: Subject;
+  completed: number;
+  getNodeStatus: (node: SkillNode) => NodeStatus;
+}) {
   const satTestDate = usePreferences((s) => s.satTestDate);
+  const enrolledTrackId = usePreferences((s) => s.enrolledTrackId);
   const countdown = useMemo(() => getSatCountdown(satTestDate), [satTestDate]);
   const countdownLabel = formatCountdownLabel(countdown);
   const daysDisplay =
@@ -498,6 +563,15 @@ function SatHeroBand({ subject, completed }: { subject: Subject; completed: numb
   const dateSub = countdown?.date ?? "Set SAT date in Settings";
   const total = subject.nodes.length;
   const pct = total > 0 ? Math.round((completed / total) * 100) : 0;
+  const track = getTrackById(enrolledTrackId ?? DEFAULT_TRACK_ID);
+  const trackShortName = track?.name.replace(/\s+track$/i, "") ?? "Track";
+  const trackLessonTotal = track
+    ? countAvailableTrackLessons(track, [subject])
+    : total;
+  const trackProgress = track
+    ? getTrackProgress(track, [subject], getNodeStatus)
+    : null;
+  const meterLabel = `${trackShortName} SAT progress`;
   const weakest = useMemo(
     () => getSatSkillMastery([subject]).find((row) => row.hasSignal) ?? null,
     [subject],
@@ -515,10 +589,17 @@ function SatHeroBand({ subject, completed }: { subject: Subject; completed: numb
       <div className="mt-4 grid gap-4 md:grid-cols-3">
         <Stat label="Skill tree" value={`${pct}%`} sub={`${completed}/${total} done`} />
         <Stat label="Days to SAT" value={daysDisplay} sub={dateSub} />
-        <Stat label="Track" value="August" sub="75 lessons" />
+        <Stat
+          label="Track"
+          value={trackShortName}
+          sub={`${trackLessonTotal} lesson${trackLessonTotal === 1 ? "" : "s"}`}
+        />
       </div>
       <div className="mt-4">
-        <Meter value={pct} ariaLabel="August SAT progress" />
+        <Meter
+          value={trackProgress?.pct ?? pct}
+          ariaLabel={meterLabel}
+        />
       </div>
       {weakest ? (
         <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-[var(--rule)] pt-3 text-sm">
@@ -726,7 +807,9 @@ export function SubjectDetailPage() {
           className="mt-4"
         />
       ) : (
-        !simpleMode ? <SatHeroBand subject={subject} completed={completedCount} /> : null
+        !simpleMode ? (
+          <SatHeroBand subject={subject} completed={completedCount} getNodeStatus={getNodeStatus} />
+        ) : null
       )}
 
       {isSatPrep ? (

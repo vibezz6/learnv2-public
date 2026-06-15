@@ -72,6 +72,17 @@ Hides app chrome (sidebar, topbar). **FocusShell** on: lesson, office hours (not
 - `Section` — in-page blocks (Today, Stats, Campus, Review, Saved, college tools, SAT hub, tracks, timer, lab)  
 - `PageLoading` — skeleton inside `PageContainer` while routes load  
 
+## Page rhythm (B126)
+
+- **Hub pages** (Today, Campus, Stats, Subjects): `PageContainer` `lg` + `space-y-7`  
+- **Tool pages** (Timer, calculators, lab): `sm` + `space-y-6`  
+- **Study surfaces** (lesson, quiz, notes): `narrow`/`prose` + `space-y-6 md:space-y-8`; focus mode adds `pt-2`  
+
+## PageHeader dividers (B129)
+
+- **Hubs** (Today, SAT subject detail, Tracks detail, Quiz): `divider={false}`  
+- **Leaf pages** (College checklist, Settings sections, Stats default): default divider on `PageHeader` / `Section`  
+
 ## Verify after pull
 
 ```bash

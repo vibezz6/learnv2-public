@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { TrendingUp } from "lucide-react";
-import { Card, PageContainer, PageHeader } from "@/components/ui";
+import { Card, Field, Input, PageContainer, PageHeader } from "@/components/ui";
 
 export function CompoundInterestCalculator() {
   const [principal, setPrincipal] = useState("10000");
@@ -36,46 +36,46 @@ export function CompoundInterestCalculator() {
       </div>
 
       <div className="grid grid-cols-2 gap-3">
-        <div>
-          <label className="mb-1 block text-xs text-[var(--text-muted)]">Initial Investment ($)</label>
-          <input
-            type="number"
-            value={principal}
-            aria-label="Initial Investment in dollars"
-            onChange={(e) => setPrincipal(e.target.value)}
-            className="w-full rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--bg-input)] px-2.5 py-2 text-sm text-[var(--text)] outline-none transition focus:border-[var(--accent-border)]"
-          />
-        </div>
-        <div>
-          <label className="mb-1 block text-xs text-[var(--text-muted)]">Monthly Contribution ($)</label>
-          <input
-            type="number"
-            value={monthlyContribution}
-            aria-label="Monthly Contribution in dollars"
-            onChange={(e) => setMonthlyContribution(e.target.value)}
-            className="w-full rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--bg-input)] px-2.5 py-2 text-sm text-[var(--text)] outline-none transition focus:border-[var(--accent-border)]"
-          />
-        </div>
-        <div>
-          <label className="mb-1 block text-xs text-[var(--text-muted)]">Annual Return (%)</label>
-          <input
-            type="number"
-            value={annualRate}
-            aria-label="Annual Return percentage"
-            onChange={(e) => setAnnualRate(e.target.value)}
-            className="w-full rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--bg-input)] px-2.5 py-2 text-sm text-[var(--text)] outline-none transition focus:border-[var(--accent-border)]"
-          />
-        </div>
-        <div>
-          <label className="mb-1 block text-xs text-[var(--text-muted)]">Years</label>
-          <input
-            type="number"
-            value={years}
-            aria-label="Investment period in years"
-            onChange={(e) => setYears(e.target.value)}
-            className="w-full rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--bg-input)] px-2.5 py-2 text-sm text-[var(--text)] outline-none transition focus:border-[var(--accent-border)]"
-          />
-        </div>
+        <Field label="Initial Investment ($)">
+          {(id) => (
+            <Input
+              id={id}
+              type="number"
+              value={principal}
+              onChange={(e) => setPrincipal(e.target.value)}
+            />
+          )}
+        </Field>
+        <Field label="Monthly Contribution ($)">
+          {(id) => (
+            <Input
+              id={id}
+              type="number"
+              value={monthlyContribution}
+              onChange={(e) => setMonthlyContribution(e.target.value)}
+            />
+          )}
+        </Field>
+        <Field label="Annual Return (%)">
+          {(id) => (
+            <Input
+              id={id}
+              type="number"
+              value={annualRate}
+              onChange={(e) => setAnnualRate(e.target.value)}
+            />
+          )}
+        </Field>
+        <Field label="Years">
+          {(id) => (
+            <Input
+              id={id}
+              type="number"
+              value={years}
+              onChange={(e) => setYears(e.target.value)}
+            />
+          )}
+        </Field>
       </div>
 
       <div className="grid grid-cols-3 gap-3">

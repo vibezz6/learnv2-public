@@ -21,6 +21,24 @@ jobs:
       - run: npm run curriculum:lint
       - run: npm run sat:coverage:strict
       - run: npm run build
+      - run: npm run build:public
+
+  secrets:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: gitleaks
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITLEAKS_CONFIG: .gitleaks.toml
+      - name: trufflehog
+        uses: trufflesecurity/trufflehog@v3.88.34
+        with:
+          path: ./
+          extra_args: --only-verified
 
   e2e:
     runs-on: ubuntu-latest
@@ -32,5 +50,4 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx playwright install --with-deps chromium
-      - run: npm run build
-      - run: npm run test:e2e
+      - run: npm run test:e2e:all

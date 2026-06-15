@@ -19,11 +19,11 @@ Learn v2 is currently a public-beta candidate. The goal is to keep the app local
 
 ## Larger Work
 
-- Cross-tab storage refresh so multiple open tabs stay in sync
-- More page-level integration tests for SAT and College flows
+- Cross-tab storage refresh so multiple open tabs stay in sync — **shipped v2.15.0** (`crossTabSync.ts`)
+- More page-level integration tests for SAT and College flows — **partial** (B169–B172 e2e)
 - PWA two-build update e2e test
-- Print-summary layout polish for college application artifacts
-- Mastery view readability polish
+- Print-summary layout polish for college application artifacts — **improved v2.15.0**
+- Mastery view readability polish — **shipped v2.15.0** (sparklines + column grid)
 
 ## Explicit Non-Goals For Now
 
