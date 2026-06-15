@@ -1,13 +1,19 @@
 import { describe, expect, it, vi } from "vitest";
+import { includeSat } from "@/lib/buildFeatures";
 import { manifest, loadSubjectResult } from "@/curriculum";
 
 describe("curriculum", () => {
-  it("loads manifest with all subjects including SAT prep", () => {
-    expect(manifest.length).toBe(11);
-    expect(manifest.find((m) => m.id === "sat-prep")?.nodeCount).toBe(80);
-    expect(manifest.find((m) => m.id === "math")?.nodeCount).toBe(55);
-    expect(manifest.find((m) => m.id === "algo-lab")?.nodeCount).toBe(8);
-    expect(manifest.reduce((n, m) => n + m.nodeCount, 0)).toBe(326);
+  it("loads manifest for the active build profile", () => {
+    if (includeSat) {
+      expect(manifest.length).toBe(11);
+      expect(manifest.find((m) => m.id === "sat-prep")?.nodeCount).toBe(80);
+      expect(manifest.find((m) => m.id === "math")?.nodeCount).toBe(55);
+      expect(manifest.find((m) => m.id === "algo-lab")?.nodeCount).toBe(8);
+      expect(manifest.reduce((n, m) => n + m.nodeCount, 0)).toBe(326);
+    } else {
+      expect(manifest.map((entry) => entry.id)).toEqual(["math", "cs", "probability"]);
+      expect(manifest.reduce((n, m) => n + m.nodeCount, 0)).toBeGreaterThan(0);
+    }
   });
 });
 

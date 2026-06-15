@@ -93,5 +93,6 @@ test.describe("B176 public profile build", () => {
     await expect(page.getByRole("heading", { name: "Mistakes and time" })).toHaveCount(0);
     await expect(page.getByText("Top mistake categories")).toHaveCount(0);
     await expect(page.getByText("SAT study")).toHaveCount(0);
+    await expect(page.getByText(/SAT practice mistake/i)).toHaveCount(0);
   });
 });

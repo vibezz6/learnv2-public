@@ -16,12 +16,12 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - run: npm run lint
-      - run: npm run test
-      - run: npm run curriculum:lint
-      - run: npm run sat:coverage:strict
-      - run: npm run build
-      - run: npm run build:public
+      - name: Doctor (full profile)
+        if: hashFiles('src/curriculum/data/sat-prep.json') != ''
+        run: npm run doctor
+      - name: Doctor (public OSS tree)
+        if: hashFiles('src/curriculum/data/sat-prep.json') == ''
+        run: npm run doctor:public
 
   secrets:
     runs-on: ubuntu-latest
@@ -41,6 +41,7 @@ jobs:
           extra_args: --only-verified
 
   e2e-full:
+    if: hashFiles('src/curriculum/data/sat-prep.json') != ''
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

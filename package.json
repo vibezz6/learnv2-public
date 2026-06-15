@@ -30,6 +30,8 @@
     "start": "vite --host 127.0.0.1 --port 8080",
     "dev": "vite --host 127.0.0.1 --port 8080",
     "doctor": "npm run lint && npm run test && npm run curriculum:lint && npm run sat:coverage:strict && npm run build && npm run build:public",
+    "doctor:public": "npm run lint && npm run test:public && VITE_APP_PROFILE=public npm run curriculum:lint && npm run build:public",
+    "test:public": "VITE_APP_PROFILE=public vitest run src/curriculum/index.test.ts src/features/search/CommandPalette.public.test.ts src/lib/studyRecommendations.public.test.ts src/lib/todayPriority.public.test.ts src/app/navigation.public.test.ts src/lib/buildFeatures.test.ts -t \"public profile|loads manifest|manifest integrity\"",
     "dev:host": "vite --host 127.0.0.1 --port 8080",
     "preview:live": "npm run build && vite preview",
     "build": "tsc -b && vite build",

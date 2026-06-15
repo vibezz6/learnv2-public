@@ -116,13 +116,14 @@ if (dryRun) {
   console.log(`  git worktree add ${worktree} public/main -b ${branch}`);
   console.log(`  ${rsyncCmd}`);
   console.log("  strip listed paths from worktree (scripts/public-strip-paths.txt)");
-  for (const rel of stripPaths) {
+  const existingStrip = stripPaths.filter((rel) => fs.existsSync(path.join(root, rel)));
+  for (const rel of existingStrip) {
     console.log(`    rm -rf ${worktree}/${rel}`);
   }
   console.log(`  (${worktree}) npm ci`);
   console.log(`  (${worktree}) npm run build:public   # fail sync if this errors`);
   console.log(`  git add -A && git commit && git push public HEAD:${branch}`);
-  printPrTemplate({ version, head, stripPaths, stripRemoved: stripPaths.length });
+  printPrTemplate({ version, head, stripPaths, stripRemoved: existingStrip.length });
   process.exit(0);
 }
 

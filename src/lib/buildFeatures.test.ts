@@ -1,6 +1,17 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 describe("buildFeatures full profile", () => {
+  beforeEach(() => {
+    vi.unstubAllEnvs();
+    vi.stubEnv("VITE_APP_PROFILE", "full");
+    vi.resetModules();
+  });
+
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    vi.resetModules();
+  });
+
   it("includes SAT and college by default in dev/test builds", async () => {
     const { appProfile, includeSat, includeCollege, isSubjectAllowed, isTrackAllowed } =
       await import("@/lib/buildFeatures");
